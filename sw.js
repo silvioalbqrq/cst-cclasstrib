@@ -1,9 +1,11 @@
 /* Service worker — cache do shell e dos dados para uso offline.
    Ao publicar uma nova versão, atualize VERSION junto com <meta name="asset-v">. */
-const VERSION = "20261207a";
+const VERSION = "20261207b";
 const SHELL = `cst-shell-${VERSION}`;
 const DATA = `cst-data-${VERSION}`;
 
+/* Só o necessário para abrir a página offline. Os dados (data/*.json) entram no
+   cache sob demanda, quando o usuário realmente os consulta. */
 const CORE = [
   "./",
   "./index.html",
@@ -17,7 +19,6 @@ const CORE = [
   "android-chrome-192x192.png",
   "android-chrome-512x512.png",
   "logo.svg",
-  "data/resumo.json?v=" + VERSION,
 ];
 
 self.addEventListener("install", (event) => {

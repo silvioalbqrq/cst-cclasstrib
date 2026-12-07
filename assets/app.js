@@ -31,7 +31,7 @@ const FILHO_FLAGS = ["IndTribRegular", "IndPermiteCredPres", "IndEstornoCred"];
 
 // Versão dos assets para cache-busting (?v=). Lida do <meta name="asset-v">
 // para que o preload do resumo.json use exatamente a mesma URL do fetch.
-const ASSET_V = document.querySelector('meta[name="asset-v"]')?.content || "20261207a";
+const ASSET_V = document.querySelector('meta[name="asset-v"]')?.content || "20261207b";
 const urlV = (p) => `${p}?v=${ASSET_V}`;
 
 let DATA = [];
@@ -1106,8 +1106,18 @@ async function init() {
     setTimeout(() => abrirDetalhe(cctInicial), 50);
   }
 
+  // Registro do service worker fora da janela crítica de carregamento: o cache
+  // offline é um extra e não deve competir com fontes/JS/dados na primeira visita.
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    const registrar = () => {
+      if ("requestIdleCallback" in window) {
+        window.requestIdleCallback(() => navigator.serviceWorker.register("sw.js").catch(() => {}), { timeout: 4000 });
+      } else {
+        setTimeout(() => navigator.serviceWorker.register("sw.js").catch(() => {}), 1500);
+      }
+    };
+    if (document.readyState === "complete") registrar();
+    else window.addEventListener("load", registrar, { once: true });
   }
 }
 
