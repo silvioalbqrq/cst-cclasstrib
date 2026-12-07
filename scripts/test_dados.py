@@ -166,15 +166,19 @@ def main():
     if not ok:
         falhas.append("anexos-fragmentos-x-full")
 
-    # ASSET_V consistente entre index.html e assets/app.js
+    # Versão dos assets consistente entre index.html, app.js, CSS e service worker
     html = open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
     js = open(os.path.join(REPO, "assets", "app.js"), encoding="utf-8").read()
-    m_html = re.search(r"assets/app\.js\?v=([\w.-]+)", html)
-    m_js = re.search(r'ASSET_V\s*=\s*"([\w.-]+)"', js)
-    vh = m_html.group(1) if m_html else None
-    vj = m_js.group(1) if m_js else None
-    ok = bool(vh and vj and vh == vj)
-    print(f"{'OK  ' if ok else 'FAIL'} ASSET_V: html={vh} js={vj}")
+    sw = open(os.path.join(REPO, "sw.js"), encoding="utf-8").read()
+    m_meta = re.search(r'<meta name="asset-v" content="([\w.-]+)"', html)
+    m_js = re.search(r'ASSET_V\s*=.*\|\|\s*"([\w.-]+)"', js)
+    m_css = re.search(r"assets/styles\.css\?v=([\w.-]+)", html)
+    m_app = re.search(r"assets/app\.js\?v=([\w.-]+)", html)
+    m_data = re.search(r"data/resumo\.json\?v=([\w.-]+)", html)
+    m_sw = re.search(r'const VERSION = "([\w.-]+)"', sw)
+    versoes = [m.group(1) if m else None for m in (m_meta, m_js, m_css, m_app, m_data, m_sw)]
+    ok = bool(all(versoes) and len(set(versoes)) == 1)
+    print(f"{'OK  ' if ok else 'FAIL'} ASSET_V: meta={versoes[0]} js={versoes[1]} css={versoes[2]} app={versoes[3]} data={versoes[4]} sw={versoes[5]}")
     if not ok:
         falhas.append("asset-v-divergente")
 

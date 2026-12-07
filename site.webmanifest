@@ -1,15 +1,20 @@
 {
+  "id": "/cst-cclasstrib/",
   "name": "Consulta tributária · IBS / CBS",
   "short_name": "Consulta IBS/CBS",
   "description": "Consulta CST, cClassTrib, NCM e NBS na base oficial do IBS/CBS.",
-  "start_url": "/",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1f3a",
+  "background_color": "#e4ecf6",
   "theme_color": "#0b1f3a",
-  "orientation": "portrait",
+  "orientation": "any",
+  "categories": ["business", "finance", "productivity"],
   "icons": [
-    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
-    { "src": "android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "android-chrome-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

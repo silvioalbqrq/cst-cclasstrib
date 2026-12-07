@@ -15,6 +15,6 @@ jobs:
         with:
           node-version: "20"
       - name: Sintaxe JS
-        run: node --check assets/app.js
+        run: node --check assets/app.js && node --check sw.js
       - name: Regressão dos datasets
         run: python scripts/test_dados.py

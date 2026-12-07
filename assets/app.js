@@ -29,8 +29,9 @@ const PAI_BADGES = {
 
 const FILHO_FLAGS = ["IndTribRegular", "IndPermiteCredPres", "IndEstornoCred"];
 
-// Versão dos assets para cache-busting (?v=). Bump a cada release de dados.
-const ASSET_V = "20261108g";
+// Versão dos assets para cache-busting (?v=). Lida do <meta name="asset-v">
+// para que o preload do resumo.json use exatamente a mesma URL do fetch.
+const ASSET_V = document.querySelector('meta[name="asset-v"]')?.content || "20261207a";
 const urlV = (p) => `${p}?v=${ASSET_V}`;
 
 let DATA = [];
@@ -40,11 +41,15 @@ let IDX = null;       // indice reverso NCM/NBS, carregado sob demanda
 let NCM_DESC = null;  // descricoes NCM (g: grupos, i: itens), sob demanda
 let NCM_NORM = null;  // cache codigo -> descricao normalizada (busca textual)
 let ANEXO8 = null;    // dados do Anexo VIII (NBS x IndOp x cClassTrib), sob demanda
+let ANEXO8_NORM = null;  // haystack normalizado (evita recalcular a cada tecla)
+let ANEXO8_BY_CCT = null; // indice cClassTrib -> correlações do Anexo VIII
 let INDOP_V103 = null; // descrições do IndOp conforme Anexo VII v1.03.00 (NT009)
+let carregando8 = null; // promessa compartilhada do carregamento do Anexo VIII
 
 let tBusca = null;
 let tBusca8 = null;
-let lastBtnDetalhe = null;
+let tAnuncio = null;
+let VIEW_STATE = null; // dados do último render, usados no carregamento preguiçoso dos grupos
 
 const $ = (id) => document.getElementById(id);
 
@@ -83,6 +88,23 @@ function showStatus(msg) {
   el.hidden = !msg;
   el.textContent = msg || "";
 }
+
+// Live region única e curta: anuncia só o resumo, nunca a tabela inteira.
+function anunciar(msg) {
+  const el = $("anuncio");
+  if (!el) return;
+  clearTimeout(tAnuncio);
+  tAnuncio = setTimeout(() => { el.textContent = msg; }, 300);
+}
+
+const urlSegura = (u) => {
+  try {
+    const x = new URL(u, location.href);
+    return (x.protocol === "https:" || x.protocol === "http:") ? x.href : null;
+  } catch (e) {
+    return null;
+  }
+};
 
 /* ---------- filtros ---------- */
 function collectFilters() {
@@ -334,6 +356,7 @@ async function garantirAnexo8(silencioso) {
   if (!silencioso) showStatus("Carregando Anexo VIII…");
   try {
     ANEXO8 = await carregarJson(urlV("data/anexo-viii.json"));
+    indexarAnexo8();
     mostrarVersao8();
   } catch (e) {
     showStatus("Não foi possível carregar data/anexo-viii.json (" + e.message + ").");
@@ -343,18 +366,31 @@ async function garantirAnexo8(silencioso) {
   return true;
 }
 
-function filtroAnexo8(q) {
-  if (!ANEXO8) return [];
-  const t = norm(q).trim();
-  if (!t) return ANEXO8.itens;
-  const termos = t.split(/\s+/).filter((w) => w.length >= 2);
-  if (!termos.length) return [];
-  return ANEXO8.itens.filter((it) => {
-    const hay = norm(
+function indexarAnexo8() {
+  if (!ANEXO8) return;
+  ANEXO8_BY_CCT = new Map();
+  ANEXO8_NORM = new Array(ANEXO8.itens.length);
+  for (let i = 0; i < ANEXO8.itens.length; i++) {
+    const it = ANEXO8.itens[i];
+    ANEXO8_NORM[i] = norm(
       it.itemLc116 + " " + it.descItem + " " + it.nbs + " " + it.nbsDigits + " " +
       it.descNbs + " " + it.psOnerosa + " " + it.adqExterior + " " + it.indop + " " +
       it.localIncidencia + " " + it.cClassTrib + " " + it.nomeClassTrib
     );
+    const arr = ANEXO8_BY_CCT.get(it.cClassTrib);
+    if (arr) arr.push(it);
+    else ANEXO8_BY_CCT.set(it.cClassTrib, [it]);
+  }
+}
+
+function filtroAnexo8(q) {
+  if (!ANEXO8 || !ANEXO8_NORM) return [];
+  const t = norm(q).trim();
+  if (!t) return ANEXO8.itens;
+  const termos = t.split(/\s+/).filter((w) => w.length >= 2);
+  if (!termos.length) return [];
+  return ANEXO8.itens.filter((it, i) => {
+    const hay = ANEXO8_NORM[i];
     return termos.every((term) => hay.includes(term));
   });
 }
@@ -364,7 +400,7 @@ function filtroAnexo8(q) {
 function renderAnexo8() {
   const box = $("resultados8");
   if (!ANEXO8) {
-    box.innerHTML = `<div class="vazio">Carregando Anexo VIII…</div>`;
+    box.innerHTML = `<div class="vazio">Digite NBS, IndOp, cClassTrib ou palavra para carregar o Anexo VIII.</div>`;
     return;
   }
   const q = $("q8").value;
@@ -379,6 +415,7 @@ function renderAnexo8() {
     pagina8 = Math.min(pagina8, maxPag - 1);
     box.innerHTML = `<div class="vazio">Digite NBS, IndOp, cClassTrib ou palavra para listar. ` +
       `Nada é renderizado até filtrar, para preservar performance.</div>`;
+    anunciar(`${m.correlacoes} correlações disponíveis no Anexo VIII. Digite para filtrar.`);
     return;
   }
   if (!itens.length) {
@@ -386,6 +423,9 @@ function renderAnexo8() {
     box.innerHTML = curto
       ? `<div class="vazio">Termo muito curto — digite ao menos 2 letras ou um código (NBS, IndOp, cClassTrib).</div>`
       : `<div class="vazio">Nenhum resultado para "${esc(q)}" no Anexo VIII.</div>`;
+    anunciar(curto
+      ? "Termo muito curto para a busca do Anexo VIII."
+      : `Nenhum resultado no Anexo VIII para ${q.trim()}.`);
     return;
   }
   const totalPag = Math.max(1, Math.ceil(itens.length / PAGE8));
@@ -404,29 +444,32 @@ function renderAnexo8() {
     <td>${esc(it.descAtivSn || "—")}</td>
     <td>${esc(it.psOnerosa || "—")}</td>
     <td>${esc(it.adqExterior || "—")}</td>
-    <td class="cod" title="${esc(indopDesc)}">${esc(it.indop)}</td>
+    <td class="cod"${indopDesc ? ` title="${esc(indopDesc)}"` : ""}>${esc(it.indop)}${indopDesc ? `<span class="visually-hidden"> — ${esc(indopDesc)}</span>` : ""}</td>
     <td>${esc(it.localIncidencia || "—")}</td>
     <td class="cod">${esc(it.cClassTrib || "—")}</td>
     <td>${esc(it.nomeClassTrib || "—")}</td>
   </tr>`;
   }).join("");
-  box.innerHTML = `<div class="grupo"><div class="tab-wrap"><table>
+  box.innerHTML = `<div class="grupo"><div class="tab-wrap" tabindex="0" role="region" aria-label="Correlações do Anexo VIII">
+    <table>
+    <caption class="visually-hidden">Correlações do Anexo VIII entre item da LC 116, NBS, IndOp e cClassTrib</caption>
     <thead><tr>
-      <th>Item LC 116</th><th>Descrição do item (LC 116)</th><th>NBS</th><th>Descrição NBS</th>
-      <th class="th-centro">Cód.<br>Ativ. SN</th><th class="th-centro">Descrição<br>Ativ. SN</th>
-      <th class="th-centro">PS<br>Onerosa</th><th class="th-centro">Adq.<br>Exterior</th><th class="th-centro">IndOp</th><th>Local de incidência IBS</th>
-      <th class="th-centro">cClassTrib</th><th>Nome cClassTrib</th>
+      <th scope="col">Item LC 116</th><th scope="col">Descrição do item (LC 116)</th><th scope="col">NBS</th><th scope="col">Descrição NBS</th>
+      <th scope="col" class="th-centro">Cód.<br>Ativ. SN</th><th scope="col" class="th-centro">Descrição<br>Ativ. SN</th>
+      <th scope="col" class="th-centro">PS<br>Onerosa</th><th scope="col" class="th-centro">Adq.<br>Exterior</th><th scope="col" class="th-centro">IndOp</th><th scope="col">Local de incidência IBS</th>
+      <th scope="col" class="th-centro">cClassTrib</th><th scope="col">Nome cClassTrib</th>
     </tr></thead>
     <tbody>${linhas}</tbody></table></div>
-    <div class="paginacao" style="display:flex;gap:8px;align-items:center;padding:8px 16px">
+    <div class="paginacao">
       <button type="button" class="btn btn-mini" id="pgAnt8" ${pagina8 === 0 ? "disabled" : ""}>← Anterior</button>
-      <span style="color:var(--muted)">Página ${pagina8 + 1} de ${totalPag} · mostrando ${ini + 1}–${Math.min(ini + PAGE8, itens.length)} de ${itens.length}</span>
+      <span class="contador">Página ${pagina8 + 1} de ${totalPag} · mostrando ${ini + 1}–${Math.min(ini + PAGE8, itens.length)} de ${itens.length}</span>
       <button type="button" class="btn btn-mini" id="pgProx8" ${pagina8 >= totalPag - 1 ? "disabled" : ""}>Próxima →</button>
     </div>
   </div>`;
   const ant = $("pgAnt8"), prox = $("pgProx8");
   if (ant) ant.onclick = () => { if (pagina8 > 0) { pagina8--; renderAnexo8(); } };
   if (prox) prox.onclick = () => { if (pagina8 < totalPag - 1) { pagina8++; renderAnexo8(); } };
+  anunciar(`${itens.length} correlações encontradas no Anexo VIII. Página ${pagina8 + 1} de ${totalPag}.`);
 }
 
 function renderRegra8() {
@@ -437,12 +480,13 @@ function renderRegra8() {
     <td class="cod">${esc(r.indop.join(", ") || "—")}</td>
   </tr>`).join("");
   $("regra8").innerHTML = `<table>
-    <thead><tr><th class="th-centro">PS<br>Onerosa</th><th class="th-centro">Adq.<br>Exterior</th><th class="th-centro">IndOp</th></tr></thead>
+    <caption class="visually-hidden">Matriz de regra de incidência: PS Onerosa, Adq. Exterior e IndOp</caption>
+    <thead><tr><th scope="col" class="th-centro">PS<br>Onerosa</th><th scope="col" class="th-centro">Adq.<br>Exterior</th><th scope="col" class="th-centro">IndOp</th></tr></thead>
     <tbody>${linhas}</tbody></table>`;
 }
 
-function exportarCSVAnexo8() {
-  if (!ANEXO8) return;
+async function exportarCSVAnexo8() {
+  if (!ANEXO8 && !(await garantirAnexo8(true))) return;
   const head = ["Item LC 116", "Descrição item", "NBS", "Descrição NBS",
     "Cód. Ativ. SN", "Descrição Ativ. SN",
     "PS Onerosa", "Adq. Exterior", "IndOp", "Local de incidência IBS",
@@ -505,16 +549,18 @@ function linhaFilho(f, comCst, ncmBadge) {
     <td>${celBool(f.IndEstornoCred)}</td>
     <td class="dfes" title="${esc(dfes.join(", "))}">${esc(dfes.join(", ") || "—")}</td>
     <td class="num">${f.qtdAnexos ? esc(String(f.qtdAnexos)) : "—"}</td>
-    <td><button type="button" class="btn btn-mini" data-detalhe="${esc(f.CodClassTrib)}">Detalhe</button></td>
+    <td><button type="button" class="btn btn-mini" data-detalhe="${esc(f.CodClassTrib)}" aria-label="Detalhe da classificação ${esc(f.CodClassTrib)}">Detalhe</button></td>
   </tr>`;
 }
 
-const headFilho = (comCst) => `<thead><tr>
-  ${comCst ? "<th>CST</th>" : ""}
-  <th>cClassTrib</th><th>Descrição</th><th>Tipo alíq.</th><th>Redução</th>
-  <th title="Tributação regular">TR</th><th title="Permite crédito presumido">CP</th>
-  <th title="Estorno de crédito">EC</th><th>DF-e</th>
-  <th title="Itens de anexo (NCM/NBS)">Anexos</th><th></th>
+const headFilho = (comCst, caption) => `<caption class="visually-hidden">${esc(caption)}</caption><thead><tr>
+  ${comCst ? '<th scope="col">CST</th>' : ""}
+  <th scope="col">cClassTrib</th><th scope="col">Descrição</th><th scope="col">Tipo alíq.</th><th scope="col">Redução</th>
+  <th scope="col">TR<span class="visually-hidden"> — tributação regular</span></th>
+  <th scope="col">CP<span class="visually-hidden"> — permite crédito presumido</span></th>
+  <th scope="col">EC<span class="visually-hidden"> — estorno de crédito</span></th>
+  <th scope="col">DF-e</th>
+  <th scope="col">Anexos<span class="visually-hidden"> — itens de anexo NCM/NBS</span></th><th scope="col"><span class="visually-hidden">Ações</span></th>
 </tr></thead>`;
 
 function descBox(descs) {
@@ -541,17 +587,20 @@ function render(filtered, F) {
         mostrar.map((n) => `<div><code>${esc(n.codigo)}</code> — ${esc(n.desc)}</div>`).join("") +
         (av.length > mostrar.length ? `<div>…e mais ${av.length - mostrar.length}. Refine a busca.</div>` : "") +
         `<p style="margin:8px 0 0;color:var(--muted)">Sem vínculos nos anexos de cClassTrib.</p></div>`;
+      anunciar(`${av.length} NCM localizado(s), sem vínculos com cClassTrib.`);
       return;
     }
     box.innerHTML = `<div class="vazio">Nenhum resultado para os filtros atuais. Serviços (NBS) ficam na janela 2 (Anexo VIII).
       <br><button type="button" class="btn" id="vLimpar" style="margin-top:10px">Limpar filtros</button></div>`;
     const vl = $("vLimpar"); if (vl) vl.onclick = limpar;
+    anunciar("Nenhum resultado para os filtros atuais.");
     return;
   }
 
   const info = filtered.ncmInfo || {};
   const descs = filtered.ncmDesc || {};
   const descKeys = Object.keys(descs);
+  VIEW_STATE = { filtered, info, descs };
   if (F.view === "lista") {
     const linhas = filtered
       .flatMap((g) => g.filhos.map((f) => linhaFilho(f, true, badgeNcm(info, f.CodClassTrib, descs))))
@@ -560,34 +609,45 @@ function render(filtered, F) {
       `<details class="grupo-colapsado"><summary class="grupo-summary">
         ${total} classificação(ões)${filtered.viaNcm ? " · inclui vínculos NCM" : ""}${filtered.ncmParcial ? " · lista parcial, refine a busca" : ""}
       </summary>
-      <div class="grupo-body"><div class="tab-wrap">
-      <table>${headFilho(true)}<tbody>${linhas}</tbody></table></div></div>
+      <div class="grupo-body"><div class="tab-wrap" tabindex="0" role="region" aria-label="Classificações tributárias filtradas">
+      <table>${headFilho(true, "Classificações tributárias filtradas")}<tbody>${linhas}</tbody></table></div></div>
       </details>`;
   } else {
-    box.innerHTML = (descKeys.length ? descBox(descs) : "") + filtered.map((g) => `
-      <details class="grupo-colapsado"><summary class="grupo-summary">
+    // Só o resumo é criado agora; a tabela de cada grupo é montada ao abrir.
+    box.innerHTML = (descKeys.length ? descBox(descs) : "") + filtered.map((g, idx) => `
+      <details class="grupo-colapsado" data-grupo="${idx}"><summary class="grupo-summary">
         <code>${esc(g.pai.Cst)}</code> — ${esc(g.pai.NomeCst || "")}
         <span style="float:right;font-weight:400;font-size:0.85rem;color:var(--muted)">
           Vigência: ${fmtDate(g.pai.DthIniVig)} a ${fmtDate(g.pai.DthFimVig)} · ${g.filhos.length} classificação(ões)
         </span>
       </summary>
       ${badgesPai(g.pai) ? `<div class="badges">${badgesPai(g.pai)}</div>` : ""}
-      <div class="grupo-body"><div class="tab-wrap"><table>${headFilho(false)}
-        <tbody>${g.filhos.map((f) => linhaFilho(f, false, badgeNcm(info, f.CodClassTrib, descs))).join("")}</tbody>
-      </table></div></div>
+      <div class="grupo-body" data-corpo="${idx}"></div>
       </details>`).join("");
   }
 
-  box.querySelectorAll("[data-detalhe]").forEach((b) =>
-    b.addEventListener("click", (e) => {
-      lastBtnDetalhe = e.currentTarget;
-      abrirDetalhe(b.dataset.detalhe, true);
-    }));
+  anunciar(`${total} classificação(ões) encontradas em ${filtered.length} CST(s).` +
+    (filtered.viaNcm ? " Inclui vínculos por NCM." : ""));
+}
+
+function renderGrupoCorpo(details, idx) {
+  if (!VIEW_STATE) return;
+  const g = VIEW_STATE.filtered[idx];
+  if (!g) return;
+  const body = details.querySelector(`.grupo-body[data-corpo="${idx}"]`);
+  if (!body || body.dataset.renderizado === "1") return;
+  const info = VIEW_STATE.info;
+  const descs = VIEW_STATE.descs;
+  body.innerHTML = `<div class="tab-wrap" tabindex="0" role="region" aria-label="Classificações do CST ${esc(g.pai.Cst)}">
+    <table>${headFilho(false, `Classificações do CST ${g.pai.Cst} — ${g.pai.NomeCst || ""}`)}
+    <tbody>${g.filhos.map((f) => linhaFilho(f, false, badgeNcm(info, f.CodClassTrib, descs))).join("")}</tbody>
+  </table></div>`;
+  body.dataset.renderizado = "1";
 }
 
 /* ---------- indice NCM/NBS ---------- */
-async function carregarJson(path) {
-  const r = await fetch(path);
+async function carregarJson(path, options) {
+  const r = await fetch(path, options);
   if (!r.ok) throw new Error("HTTP " + r.status);
   return r.json();
 }
@@ -626,20 +686,16 @@ async function garantirIdx(silencioso) {
 
 /* ---------- detalhe ---------- */
 function localizar(cod) {
-  for (const p of DATA)
-    for (const f of p.ClassificacoesTributarias)
-      if (f.CodClassTrib === cod) return { pai: p, filho: f };
-  return null;
+  return MAP_CCT.get(cod) || null;
 }
 
 function dlRow(dt, dd) {
   return `<dt>${esc(dt)}</dt><dd>${dd}</dd>`;
 }
 
-function abrirDetalhe(cod, fromBtn) {
+function abrirDetalhe(cod) {
   const ach = localizar(cod);
   if (!ach) return;
-  if (fromBtn) lastBtnDetalhe = document.activeElement;
   const { pai, filho: f } = ach;
   $("dlgTitulo").textContent = `${f.CodClassTrib} — ${(f.NomeReduzido || "").trim()}`;
   try {
@@ -647,6 +703,8 @@ function abrirDetalhe(cod, fromBtn) {
     url.searchParams.set("cct", f.CodClassTrib);
     history.replaceState(null, "", url);
   } catch (e) {}
+
+  const legUrl = f.TexUrlLegislacao ? urlSegura(f.TexUrlLegislacao) : null;
 
   const flags = [...FILHO_FLAGS, "IndMonoRetem", "IndMonoRet", "IndMonoDif",
     "IndMonoVal", "IndPbioDiferenca", "PossuiIndDfe"]
@@ -663,8 +721,8 @@ function abrirDetalhe(cod, fromBtn) {
       ${dlRow("Publicação", fmtDate(f.DthPublicacao))}
       ${dlRow("Início vigência", fmtDate(f.DthIniVig))}
       ${dlRow("Fim vigência", fmtDate(f.DthFimVig))}
-      ${dlRow("Legislação", f.TexUrlLegislacao
-        ? `<a href="${esc(f.TexUrlLegislacao)}" target="_blank" rel="noopener">abrir texto legal</a>` : "—")}
+      ${dlRow("Legislação", legUrl
+        ? `<a href="${esc(legUrl)}" target="_blank" rel="noopener">abrir texto legal</a>` : "—")}
       ${flags}
     </dl>
     ${f.TexRegIbs ? `<details class="regra"><summary>Regra IBS</summary><pre>${esc(f.TexRegIbs)}</pre></details>` : ""}
@@ -681,10 +739,7 @@ function abrirDetalhe(cod, fromBtn) {
     wrap.innerHTML = `<p style="color:var(--muted)">Sem itens de anexo (NCM/NBS) para este código.</p>`;
   }
   const dlg = $("dlg");
-  dlg.showModal();
-  if (lastBtnDetalhe) {
-    try { lastBtnDetalhe.focus(); } catch (e) {}
-  }
+  if (!dlg.open) dlg.showModal();
   preencherAnexo8Dlg(cod);
 }
 
@@ -693,8 +748,9 @@ async function carregarAnexos(cod) {
   tab.innerHTML = "<p>Carregando…</p>";
   const mostra = (anexos) => {
     if (!anexos.length) { tab.innerHTML = "<p>Nenhum anexo encontrado.</p>"; return; }
-    tab.innerHTML = `<div class="tab-wrap"><table>
-      <thead><tr><th>Tipo</th><th>Código</th><th>Item</th><th>Início</th><th>Fim</th><th>Permissão</th></tr></thead>
+    tab.innerHTML = `<div class="tab-wrap" tabindex="0" role="region" aria-label="Itens de anexo da classificação ${esc(cod)}"><table>
+      <caption class="visually-hidden">Itens de anexo NCM/NBS da classificação ${esc(cod)}</caption>
+      <thead><tr><th scope="col">Tipo</th><th scope="col">Código</th><th scope="col">Item</th><th scope="col">Início</th><th scope="col">Fim</th><th scope="col">Permissão</th></tr></thead>
       <tbody>${anexos.map((a) => `<tr>
         <td>${esc(a.TipoCodigo ?? "")}</td>
         <td class="cod">${esc(a.CodNcmNbs ?? "")}</td>
@@ -753,7 +809,7 @@ async function preencherAnexo8Dlg(cod) {
   if (!titulo.startsWith(cod + " —")) return; // diálogo trocou de código
   const wrap = $("anexo8Wrap");
   if (!wrap) return;
-  const ach = ANEXO8.itens.filter((it) => it.cClassTrib === cod);
+  const ach = (ANEXO8_BY_CCT && ANEXO8_BY_CCT.get(cod)) || [];
   if (!ach.length) {
     wrap.innerHTML = `<p style="color:var(--muted)">Sem correlações do Anexo VIII (NBS/IndOp) para este cClassTrib.</p>`;
     return;
@@ -775,7 +831,7 @@ async function preencherAnexo8Dlg(cod) {
     return `<tr>
     <td class="cod">${esc(it.nbs || "—")}</td>
     <td>${esc(it.descNbs || "")}</td>
-    <td class="cod" title="${esc(indopDesc)}">${esc(it.indop)}</td>
+    <td class="cod"${indopDesc ? ` title="${esc(indopDesc)}"` : ""}>${esc(it.indop)}${indopDesc ? `<span class="visually-hidden"> — ${esc(indopDesc)}</span>` : ""}</td>
     <td>${esc(it.localIncidencia || "—")}</td>
     <td>${esc(it.psOnerosa || "—")}</td>
     <td>${esc(it.adqExterior || "—")}</td>
@@ -787,8 +843,9 @@ async function preencherAnexo8Dlg(cod) {
   wrap.innerHTML = `<details class="regra" open><summary>Anexo VIII — ${ach.length} correlação(ões) NBS/IndOp</summary>
     ${notaNome}
     <p style="color:var(--muted);font-size:0.85rem">IndOp conforme Anexo VII-IndOp_IBSCBS v1.03.00 (tooltip com tipo de operação e característica).</p>
-    <div class="tab-wrap"><table>
-    <thead><tr><th>NBS</th><th>Descrição NBS</th><th class="th-centro">IndOp</th><th>Local de incidência</th><th class="th-centro">PS<br>Onerosa</th><th class="th-centro">Adq.<br>Exterior</th><th class="th-centro">Cód.<br>Ativ. SN</th><th class="th-centro">Descrição<br>Ativ. SN</th><th>Item LC 116</th></tr></thead>
+    <div class="tab-wrap" tabindex="0" role="region" aria-label="Correlações do Anexo VIII para o cClassTrib ${esc(cod)}"><table>
+    <caption class="visually-hidden">Correlações do Anexo VIII para a classificação ${esc(cod)}</caption>
+    <thead><tr><th scope="col">NBS</th><th scope="col">Descrição NBS</th><th scope="col" class="th-centro">IndOp</th><th scope="col">Local de incidência</th><th scope="col" class="th-centro">PS<br>Onerosa</th><th scope="col" class="th-centro">Adq.<br>Exterior</th><th scope="col" class="th-centro">Cód.<br>Ativ. SN</th><th scope="col" class="th-centro">Descrição<br>Ativ. SN</th><th scope="col">Item LC 116</th></tr></thead>
     <tbody>${linhas}</tbody></table></div>
     ${ach.length > MAX ? `<p style="color:var(--muted)">…e mais ${ach.length - MAX}.</p>` : ""}
     </details>`;
@@ -796,8 +853,10 @@ async function preencherAnexo8Dlg(cod) {
 
 /* ---------- exportação ---------- */
 const csvCell = (v) => {
-  const s = (v ?? "").toString();
-  return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  let s = (v ?? "").toString();
+  // Mitiga injeção de fórmula em planilhas (CSV injection).
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
 function baixar(nome, conteudo, tipo) {
@@ -901,10 +960,6 @@ const agenda = () => {
   debounce = setTimeout(atualizar, 150);
 };
 
-function setBuscaValor(v) {
-  const qel = $("q");
-  qel.value = v;
-}
 function gravarHash() {
   try {
     const url = new URL(location.href);
@@ -915,17 +970,46 @@ function gravarHash() {
   } catch (e) {}
 }
 
+function prepararAnexo8() {
+  if (ANEXO8) return Promise.resolve(true);
+  if (!carregando8) {
+    carregando8 = Promise.all([garantirAnexo8(true), garantirIndopV103(true)])
+      .then(([ok8]) => {
+        if (ok8) {
+          renderRegra8();
+          mostrarVersao8();
+        } else {
+          carregando8 = null;
+        }
+        return ok8;
+      })
+      .catch(() => { carregando8 = null; return false; });
+  }
+  return carregando8;
+}
+
+function carregarIdxEmSegundoPlano() {
+  if (IDX && NCM_DESC) return Promise.resolve(true);
+  return garantirIdx(true);
+}
+
 async function init() {
   $("dlgFechar").onclick = () => $("dlg").close();
-$("dlg").addEventListener("close", () => {
-  try {
-    const url = new URL(location.href);
-    url.searchParams.delete("cct");
-    history.replaceState(null, "", url);
-  } catch (e) {}
-});
+  $("dlg").addEventListener("close", () => {
+    try {
+      const url = new URL(location.href);
+      url.searchParams.delete("cct");
+      history.replaceState(null, "", url);
+    } catch (e) {}
+  });
+  // Light dismiss: só fecha se o clique foi realmente fora da caixa do diálogo.
   $("dlg").addEventListener("click", (e) => {
-    if (e.target === $("dlg")) $("dlg").close();
+    const dlg = $("dlg");
+    if (e.target !== dlg) return;
+    const r = dlg.getBoundingClientRect();
+    const fora = e.clientX < r.left || e.clientX > r.right ||
+      e.clientY < r.top || e.clientY > r.bottom;
+    if (fora) dlg.close();
   });
   try {
     const r = await fetch(urlV("data/resumo.json"));
@@ -944,16 +1028,54 @@ $("dlg").addEventListener("close", () => {
   }
   popularSelects();
 
+  // Deep link (?q=, ?cct=) lido ANTES do primeiro render.
+  let qInicial = "";
+  let cctInicial = null;
+  try {
+    const url = new URL(location.href);
+    qInicial = url.searchParams.get("q") || "";
+    cctInicial = url.searchParams.get("cct");
+  } catch (e) {}
+  if (qInicial) $("q").value = qInicial;
+
   $("q").addEventListener("input", () => {
     clearTimeout(tBusca);
     tBusca = setTimeout(() => { gravarHash(); agenda(); }, 150);
+    if (!IDX) {
+      carregarIdxEmSegundoPlano().then((ok) => {
+        if (ok && $("q").value.trim()) atualizar();
+      });
+    }
   });
+  $("q").addEventListener("focus", () => {
+    carregarIdxEmSegundoPlano().then((ok) => {
+      if (ok && $("q").value.trim()) atualizar();
+    });
+  }, { once: true });
+
+  const buscar8 = async () => {
+    pagina8 = 0;
+    if (!ANEXO8) {
+      $("resultados8").innerHTML = `<div class="vazio">Carregando Anexo VIII…</div>`;
+      const ok = await prepararAnexo8();
+      if (!ok) {
+        $("resultados8").innerHTML = `<div class="vazio">Não foi possível carregar o Anexo VIII. Tente novamente.</div>`;
+        return;
+      }
+    }
+    renderAnexo8();
+  };
   let debounce8 = null;
   $("q8").addEventListener("input", () => {
     clearTimeout(debounce8);
-    debounce8 = setTimeout(() => { pagina8 = 0; renderAnexo8(); }, 150);
+    debounce8 = setTimeout(buscar8, 150);
   });
+  $("q8").addEventListener("focus", () => { prepararAnexo8(); }, { once: true });
+
   $("btnCsv8").onclick = exportarCSVAnexo8;
+  $("painelRegra8").addEventListener("toggle", (e) => {
+    if (e.target.open) prepararAnexo8().then((ok) => { if (ok) renderRegra8(); });
+  });
   $("fNomeCst").addEventListener("input", agenda);
   $("fNomeRed").addEventListener("input", agenda);
   $("fCst").addEventListener("change", () => { reconstruirCodigos(); atualizar(); });
@@ -963,35 +1085,30 @@ $("dlg").addEventListener("close", () => {
   $("btnLimpar").onclick = limpar;
   $("btnCsv").onclick = () => exportarCSV(applyFilters(DATA, collectFilters()));
   $("btnJson").onclick = () => exportarJSON(applyFilters(DATA, collectFilters()));
+  $("resultados").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-detalhe]");
+    if (btn) abrirDetalhe(btn.dataset.detalhe);
+  });
+  $("resultados").addEventListener("toggle", (e) => {
+    const d = e.target;
+    if (d instanceof HTMLDetailsElement && d.open && d.dataset.grupo !== undefined) {
+      renderGrupoCorpo(d, Number(d.dataset.grupo));
+    }
+  }, true);
 
   atualizar();
 
-  // Pre-carrega o indice NCM em segundo plano para que a busca
-  // da janela 1 tambem encontre vinculos de anexos sem espera.
-  garantirIdx(true).then((ok) => {
-    if (ok) {
-    const qv = $("q").value.trim();
-    if (normCod(qv).length >= 7 || qv.length >= 2) atualizar();
+  // O índice NCM só é baixado quando o usuário demonstra intenção de buscar.
+  if (qInicial) {
+    carregarIdxEmSegundoPlano().then((ok) => { if (ok) atualizar(); });
   }
-  });
+  if (cctInicial && MAP_CCT.has(cctInicial)) {
+    setTimeout(() => abrirDetalhe(cctInicial), 50);
+  }
 
-  // Pre-carrega o Anexo VIII e o IndOp Anexo VII v1.03.00 em segundo plano (janela 2 + detalhe do cClassTrib).
-  Promise.all([garantirAnexo8(true), garantirIndopV103(true)]).then(([ok8, okIndop]) => {
-    if (!ok8) return;
-    renderRegra8();
-    renderAnexo8();
-    mostrarVersao8();
-  });
-  // Hash inicial
-  try {
-    const url = new URL(location.href);
-    const qv = url.searchParams.get("q");
-    if (qv) { $("q").value = qv; }
-    const cct = url.searchParams.get("cct");
-    if (cct && MAP_CCT.has(cct)) {
-      setTimeout(() => abrirDetalhe(cct), 50);
-    }
-  } catch (e) {}
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
 }
 
 document.addEventListener("DOMContentLoaded", init);

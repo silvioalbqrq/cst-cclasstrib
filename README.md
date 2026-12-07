@@ -31,15 +31,20 @@ python -m http.server 8000
 - **Detalhe** por código: vigência, percentuais de redução, DF-e, regra IBS/CBS, link da legislação e itens de anexo (NCM/NBS, carregados sob demanda).
 - **Anexo VIII** — correlação Item LC 116 → NBS → PS Onerosa / Adq. Exterior / IndOp / Local de incidência → cClassTrib: seção própria de consulta, matriz de regra de incidência → IndOp, caixa de correlações na busca de NBS (9 dígitos) e no detalhe do cClassTrib.
 - **Exportação** do resultado filtrado em CSV (abre no Excel) e JSON.
+- **PWA/offline**: manifest corrigido para o subcaminho do GitHub Pages e service worker que guarda o shell e os dados já visitados.
+- **Tema claro/escuro** nativo (`prefers-color-scheme`), com contraste ajustado nos dois modos.
+- **Fonte auto-hospedada** (Plus Jakarta Sans, licença OFL) — sem requisição ao Google Fonts no caminho crítico.
 
 ## Estrutura
 
 ```
 cst-cclasstrib/
 ├── index.html                  # página única
+├── sw.js                       # service worker (shell + dados já visitados)
 ├── assets/
 │   ├── styles.css              # visual base (sem frameworks)
 │   ├── corporativo.css         # tema institucional VMF (marinho + dourado)
+│   ├── fonts/                  # Plus Jakarta Sans variável + OFL.txt
 │   └── app.js                  # filtros, visões, detalhe, exportação (vanilla JS)
 ├── data/
 │   ├── resumo.json             # dataset enxuto carregado pelo app (~300 KB)
@@ -99,8 +104,14 @@ Testes:
 
 ```bash
 python scripts/test_dados.py
-# CI (.github/workflows/ci.yml): node --check assets/app.js + teste acima
+# CI (.github/workflows/ci.yml): node --check assets/app.js + node --check sw.js + teste acima
 ```
+
+## Versão de cache
+
+A versão dos assets aparece em cinco pontos: `<meta name="asset-v">` no `index.html`, fallback de `ASSET_V` em `assets/app.js`, URLs `?v=` de CSS/JS no HTML, preload de `data/resumo.json` e `VERSION` no `sw.js`. `python scripts/test_dados.py` falha se algum divergir. Ao publicar uma nova versão, atualize os cinco pontos juntos.
+
+O service worker usa `network-first` para HTML e dados (com fallback ao cache) e `cache-first` para assets versionados. O snapshot completo `data/classificacao-tributaria.json` (5 MB) fica fora do cache.
 
 Snapshot atual: **07/10/2026 (IT 2025.002 v1.70)** — 18 CSTs, 173 cClassTrib. Anexo VIII **V1.02.00 (08/11/2026)** — 1608 correlações, 731 NBS, 32 cClassTrib.
 
