@@ -113,7 +113,21 @@ A versão dos assets aparece em cinco pontos: `<meta name="asset-v">` no `index.
 
 O service worker usa `network-first` para HTML e dados (com fallback ao cache) e `cache-first` para assets versionados. O snapshot completo `data/classificacao-tributaria.json` (5 MB) fica fora do cache.
 
-Snapshot atual: **07/10/2026 (IT 2025.002 v1.70)** — 18 CSTs, 173 cClassTrib. Anexo VIII **V1.02.00 (08/11/2026)** — 1608 correlações, 731 NBS, 32 cClassTrib.
+Snapshot da busca: **07/10/2026 (IT 2025.002 v1.70)** — 18 CSTs, 173 cClassTrib (170 vigentes).
+Anexo VIII **V1.02.00 (08/11/2026)** — 1608 correlações, 731 NBS, 32 cClassTrib.
+
+## Histórico de atualizações
+
+- **29/12/2026** — Aviso datado do **IT 2025.002 v1.80** (divulgado em 23/12/2026): 182 códigos,
+  179 vigentes, 18 CST sem mudança, 9 códigos novos (`200057`, `200058`, `200059`, `410038`,
+  `410039`, `510002`, `550030`, `550031`, `820010`) e indicadores alterados (`550024`/`550025`
+  passam a valer na NF-e; `410029` na NFCom; `200015` sai da NFC-e; `200032` sai da DIR;
+  `515001` sai da Duimp), com implantação até 04/01/2027 e marco de cobrança em 01/03/2027.
+  **Lacuna:** a base completa v1.80 conferível não estava acessível para regenerar os JSONs sem
+  inventar campos, então a busca segue no snapshot v1.70 e os códigos novos ainda não entram
+  nos filtros; regenerar com `scripts/atualizar.py` a partir da fonte oficial v1.80 e atualizar
+  `ESPERADO` em `scripts/test_dados.py` quando a base estiver disponível. Versão de cache
+  `20261229a` nos cinco pontos.
 
 ## Aviso
 
