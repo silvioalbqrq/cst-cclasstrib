@@ -2,7 +2,7 @@
 """Teste de regressão dos datasets do site.
 
 Valida contagens esperadas e consistência entre:
-- data/resumo.json (IT 2025.002 v1.70)
+- data/resumo.json (IT 2025.002 v1.80, planilha oficial de 23/12/2026)
 - data/classificacao-tributaria.json (snapshot completo)
 - data/ncm-nbs.json (índice reverso)
 - data/anexo-viii.json (Anexo VIII V1.02.00)
@@ -26,7 +26,7 @@ DATA = os.path.join(REPO, "data")
 
 ESPERADO = {
     "csts": 18,
-    "cclasstrib_resumo": 173,
+    "cclasstrib_resumo": 182,
     "anexo_versao": "V1.02.00",
     "anexo_correlacoes": 1608,
     "anexo_nbs": 731,
@@ -35,10 +35,20 @@ ESPERADO = {
     "anexo_nbs_vazios": 0,
 }
 
-# Nomes que divergem entre Portal (IT 1.70) e planilha do Anexo VIII (v1.02.00).
-# Hierarquia: prevalece o Portal; a UI avisa no detalhe. Aqui o teste só
-# acusa divergências NOVAS (fora desta lista).
-DIVERGENCIAS_CONHECIDAS = {"200039", "200042", "200044", "820001", "820002", "221001"}
+# Nomes que divergem entre a base da busca (IT 2025.002 v1.80) e a planilha
+# do Anexo VIII (v1.02.00). Hierarquia: prevalece a base v1.80; a UI avisa
+# no detalhe. Aqui o teste só acusa divergências NOVAS (fora desta lista).
+# 200044 e 820002 saíram da lista em 30/12/2026: a planilha v1.80 alinhou
+# os nomes aos do Anexo VIII.
+DIVERGENCIAS_CONHECIDAS = {"200039", "200042", "820001", "221001"}
+
+# Códigos da v1.80 que ainda não estão no snapshot completo do Portal
+# (data/classificacao-tributaria.json, v1.70): a planilha oficial não traz
+# os itens de anexo (NCM/NBS). Fragmentos vazios em data/anexos/.
+CODIGOS_SO_RESUMO = {
+    "200057", "200058", "200059", "410038", "410039",
+    "510002", "550030", "550031", "820010",
+}
 
 falhas = []
 
@@ -73,7 +83,7 @@ def main():
     check("anexo cClassTrib unicos", meta.get("cClassTribUnicos"), ESPERADO["anexo_cct"])
     check("anexo IndOps", len(meta.get("indops", [])), ESPERADO["anexo_indops"])
 
-    # Consistência: todo cClassTrib do Anexo VIII existe no resumo (IT 1.70)
+    # Consistência: todo cClassTrib do Anexo VIII existe no resumo (IT v1.80)
     s_resumo = {f["CodClassTrib"] for p in resumo for f in p.get("ClassificacoesTributarias", [])}
     s_anexo = {x["cClassTrib"] for x in anexo.get("itens", []) if x.get("cClassTrib")}
     faltando = sorted(s_anexo - s_resumo)
@@ -127,8 +137,8 @@ def main():
 
     # Cruzamento resumo x full x índice
     s_full = {f["CodClassTrib"] for p in full for f in p.get("ClassificacoesTributarias", [])}
-    ok = s_full == s_resumo
-    print(f"{'OK  ' if ok else 'FAIL'} resumo x full: {len(s_full ^ s_resumo)} divergentes")
+    ok = s_full == s_resumo - CODIGOS_SO_RESUMO
+    print(f"{'OK  ' if ok else 'FAIL'} resumo x full: {len(s_full ^ (s_resumo - CODIGOS_SO_RESUMO))} divergentes (fora os {len(CODIGOS_SO_RESUMO)} só-resumo v1.80)")
     if not ok:
         falhas.append("resumo-x-full")
     qtd = {f["CodClassTrib"]: f.get("qtdAnexos", 0) for p in resumo for f in p.get("ClassificacoesTributarias", [])}
@@ -136,7 +146,7 @@ def main():
     for p in full:
         for f in p.get("ClassificacoesTributarias", []):
             reais[f["CodClassTrib"]] = len(f.get("Anexos") or [])
-    diverg = sorted(c for c in qtd if qtd[c] != reais.get(c))
+    diverg = sorted(c for c in qtd if qtd[c] != reais.get(c, 0))
     ok = not diverg
     print(f"{'OK  ' if ok else 'FAIL'} qtdAnexos x full: {len(diverg)} divergentes")
     if not ok:

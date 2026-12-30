@@ -55,6 +55,7 @@ cst-cclasstrib/
 │   └── classificacao-tributaria.json  # snapshot completo, inclui anexos NCM/NBS (fallback do Detalhe)
 └── scripts/
     ├── atualizar.py            # regenera os JSONs a partir da página oficial salva
+    ├── atualizar_planilha.py   # atualiza resumo.json a partir da planilha oficial cClassTrib
     ├── atualizar_descricoes.py # regenera ncm-descricoes.json a partir do tipi-data.js
     ├── atualizar_anexo8.py     # regenera anexo-viii.json a partir da planilha do Anexo VIII
     ├── gerar_anexos.py         # fatia os anexos por cClassTrib em data/anexos/
@@ -96,7 +97,7 @@ Notas do Anexo VIII:
 - `regraIndOp` (aba `REGRA OP NÃO ONE_EXT`) é a matriz PS Onerosa × Adq. Exterior → IndOp exibida em “Regra de incidência → IndOp”; para operações **NÃO ONEROSAS e/ou ADQUIRENTES ESTABELECIDOS EM OUTRO PAÍS**, utilizar a correlação dessa aba da planilha. Linhas sem IndOp (ex. N/S) são mantidas como lista vazia.
 - Novas colunas da planilha v1.02.00: `COD_ATIV_SN` (Código da Atividade do Simples Nacional) e `DESCRIÇÃO ATIV_SN` (Descrição da Atividade do Simples Nacional) — exibidas na consulta NBS e no detalhe do cClassTrib.
 - Códigos IndOp atualizados de acordo com o Anexo VII-IndOp_IBSCBS_V1.03.00 (tooltip com tipo de operação e característica do fornecimento).
-- Hierarquia de nomes: em divergência entre Portal (IT 1.70) e planilha (v1.02.00), prevalece o Portal — a UI avisa no detalhe. Divergências conhecidas: `200039`, `200042`, `200044`, `820001`, `820002` (ver `DIVERGENCIAS_CONHECIDAS` em `scripts/test_dados.py`).
+- Hierarquia de nomes: em divergência entre a base da busca (IT 2025.002 v1.80) e a planilha do Anexo VIII (v1.02.00), prevalece a base v1.80 — a UI avisa no detalhe. Divergências conhecidas: `200039`, `200042`, `820001`, `221001` (ver `DIVERGENCIAS_CONHECIDAS` em `scripts/test_dados.py`); as de `200044` e `820002` foram resolvidas pela planilha v1.80 em 30/12/2026.
 - Detalhe baixa `data/anexos/<cod>.json` (KB, gerado por `scripts/gerar_anexos.py`); o snapshot completo só é usado como fallback.
 - `scripts/gerar_indop_v103.py` gera `data/indop-v103.json` a partir da planilha `AnexoVII-IndOp_IBSCBS_v1-03-00-nt009.xlsx` (NT009 v1.01).
 
@@ -113,10 +114,20 @@ A versão dos assets aparece em cinco pontos: `<meta name="asset-v">` no `index.
 
 O service worker usa `network-first` para HTML e dados (com fallback ao cache) e `cache-first` para assets versionados. O snapshot completo `data/classificacao-tributaria.json` (5 MB) fica fora do cache.
 
-Snapshot da busca: **07/10/2026 (IT 2025.002 v1.70)** — 18 CSTs, 173 cClassTrib (170 vigentes).
+Base da busca: **IT 2025.002 v1.80** (planilha oficial de 23/12/2026, incorporada em 30/12/2026) — 18 CSTs, 182 cClassTrib (179 vigentes). Itens de anexo (NCM/NBS) dos códigos anteriores e snapshot completo seguem do Portal (07/10/2026, v1.70); códigos novos sem itens de anexo nesta base.
 Anexo VIII **V1.02.00 (08/11/2026)** — 1608 correlações, 731 NBS, 32 cClassTrib.
 
 ## Histórico de atualizações
+
+- **30/12/2026** — Base completa do **IT 2025.002 v1.80 incorporada à busca** a partir da
+  planilha oficial "Tabela de Código de Classificação Tributária da RT" (23/12/2026, Portal
+  da Conformidade Fácil/SEFAZ-RS), com `scripts/atualizar_planilha.py`: 182 códigos,
+  179 vigentes, 18 CST; os 9 códigos novos entram na busca e nos filtros, com fragmentos
+  de anexo vazios (a planilha não traz itens de anexo NCM/NBS). Indicadores conferidos:
+  `550024`/`550025` na NF-e, `410029` na NFCom, `200015` fora da NFC-e, `200032` fora da
+  DIR, `515001` fora da Duimp; a planilha também marca `410003`/`410999` na DIR e ajusta
+  `tpRBSN` de `220001`/`220002`/`220003`. Aviso de lacuna de 29/12/2026 retirado.
+  Versão de cache `20261230a` nos cinco pontos.
 
 - **29/12/2026** — Aviso datado do **IT 2025.002 v1.80** (divulgado em 23/12/2026): 182 códigos,
   179 vigentes, 18 CST sem mudança, 9 códigos novos (`200057`, `200058`, `200059`, `410038`,
