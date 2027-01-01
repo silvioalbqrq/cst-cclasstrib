@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="asset-v" content="20261231c">
+<meta name="asset-v" content="20270101a">
 <title>VMF Contabilidade — Consulta CST × cClassTrib (IBS/CBS e Imposto Seletivo)</title>
-<meta name="description" content="Consulta tributária IBS/CBS e Imposto Seletivo: CST, cClassTrib, cClassTribIS, NCM e NBS. IT 2025.002 v1.80: 182 códigos, 179 vigentes, 18 CST. Imposto Seletivo: 5 CSTIS, 39 cClassTribIS, tabela NCMIS com 149 linhas em 117 NCM e alíquotas de 2027 da Lei nº 15.588/2026. Atualizado em 31/12/2026.">
+<meta name="description" content="Consulta tributária IBS/CBS e Imposto Seletivo: CST, cClassTrib, cClassTribIS, NCM e NBS. IT 2025.002 v1.80: 182 códigos, 179 vigentes, 18 CST. Imposto Seletivo: 5 CSTIS, 39 cClassTribIS, tabela NCMIS com 149 linhas em 117 NCM e alíquotas de 2027 da Lei nº 15.588/2026. Atualizado em 01/01/2027.">
 <meta property="og:title" content="VMF Contabilidade — Consulta CST × cClassTrib (IBS/CBS e Imposto Seletivo)">
 <meta property="og:description" content="Consulta tributária IBS/CBS e Imposto Seletivo: CST, cClassTrib, cClassTribIS, NCM e NBS. Espelho do Portal da Conformidade Fácil.">
 <meta property="og:type" content="website">
@@ -25,14 +25,14 @@
 <meta name="theme-color" content="#e4ecf6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1626" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="data/resumo.json?v=20261231c" as="fetch" type="application/json" crossorigin>
+<link rel="preload" href="data/resumo.json?v=20270101a" as="fetch" type="application/json" crossorigin>
 <link rel="icon" type="image/x-icon" href="favicon.ico?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="assets/styles.css?v=20261231c">
+<link rel="stylesheet" href="assets/styles.css?v=20270101a">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"Consulta CST × cClassTrib (IBS/CBS e Imposto Seletivo)","url":"https://silvioalbqrq.github.io/cst-cclasstrib/","applicationCategory":"BusinessApplication","operatingSystem":"Any","inLanguage":"pt-BR","isAccessibleForFree":true,"description":"Consulta tributária IBS/CBS e Imposto Seletivo: CST, cClassTrib, cClassTribIS, NCM e NBS. Espelho do Portal da Conformidade Fácil."}
 </script>
@@ -51,6 +51,7 @@
       </div>
     </div>
     <nav class="corp-nav" aria-label="Navegação principal">
+      <a class="btn-top" href="#consulta">Consultar</a>
       <a class="btn-top" href="https://github.com/silvioalbqrq/cst-cclasstrib" target="_blank" rel="noopener noreferrer">GitHub</a>
     </nav>
   </div>
@@ -60,12 +61,12 @@
   <div class="wrap hero-inner">
     <p class="eyebrow">Classificação tributária IBS/CBS e Imposto Seletivo · EC 132/2023 · LC 214/2025 · IT 2025.002 · IT 2026.004</p>
     <h1 id="hero-title">Consulta tributária <span class="hl">IBS / CBS / IS</span></h1>
-    <p class="hero-sub">CST, cClassTrib, cClassTribIS, NCM e NBS — espelho de consulta da página oficial do Portal da Conformidade Fácil (SEFAZ-RS), com o Imposto Seletivo ao lado do IBS/CBS. Todo o processamento ocorre no seu navegador.</p>
+    <p class="hero-sub"><strong>Digite um código, um NCM ou o nome do produto ou serviço</strong> e veja a classificação do IBS/CBS e, quando houver, do Imposto Seletivo. Espelho de consulta da página oficial do Portal da Conformidade Fácil (SEFAZ-RS); todo o processamento ocorre no seu navegador.</p>
     <div class="selos">
       <span>Fonte oficial: <b>SEFAZ-RS</b></span>
       <span>IT 2025.002 <b>v1.80</b> (182 códigos · 179 vigentes · 18 CST)</span>
       <span>Busca: base <b>v1.80</b></span>
-      <span>Atualizado em <b>31/12/2026</b></span>
+      <span>Atualizado em <b>01/01/2027</b></span>
       <span>Anexo VIII <b>v1.02.00</b></span>
       <span>Imposto Seletivo: <b>5 CSTIS · 39 cClassTribIS · NCMIS 149 linhas</b> (IT 2026.004 v1.00)</span>
     </div>
@@ -82,106 +83,23 @@
   <section id="status" class="status" role="status" hidden></section>
   <p id="anuncio" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
 
-  <section class="status" aria-labelledby="v180-titulo" style="margin-bottom:1rem;">
-    <h2 id="v180-titulo" style="margin-top:0;">IT 2025.002 v1.80 — base incorporada em 30/12/2026</h2>
-    <p>A versão <strong>1.80</strong> do Informe Técnico 2025.002, divulgada em 23/12/2026, traz <strong>182 códigos</strong> <code>cClassTrib</code>, <strong>179 vigentes</strong> e os mesmos <strong>18 CST</strong>, com implantação em homologação e produção até 04/01/2027. Cobrança de IBS/CBS só a partir de 01/03/2027; até 28/02/2027 valem os tributos atuais e, no Simples puro, não há destaque obrigatório de IBS/CBS.</p>
-    <p>Em <strong>30/12/2026</strong>, a base completa v1.80 foi incorporada à busca a partir da planilha oficial da tabela de CST e cClassTrib publicada em 23/12/2026 no Portal da Conformidade Fácil (SEFAZ-RS): os 9 códigos novos e os indicadores alterados abaixo já entram na busca e nos filtros. Os itens de anexo (NCM/NBS) dos códigos anteriores seguem do snapshot do Portal; os códigos novos ainda não têm itens de anexo nesta base. Detalhe: <a href="https://silvioalbqrq.github.io/ato-rfb-cgibs/notas-tecnicas/it-2025-002-v180-cclasstrib.html" target="_blank" rel="noopener">IT 2025.002 v1.80 — análise e fontes</a>.</p>
-    <h3>9 códigos novos na v1.80</h3>
-    <div class="tab-wrap" tabindex="0" role="region" aria-label="Códigos novos do IT 2025.002 v1.80">
-      <table>
-        <caption class="visually-hidden">Códigos cClassTrib novos na versão 1.80</caption>
-        <thead><tr><th scope="col">cClassTrib</th><th scope="col">Situação</th><th scope="col">Documento</th><th scope="col">Base na LC nº 214/2025</th></tr></thead>
-        <tbody>
-          <tr><td><code>200057</code></td><td>Venda de automóvel de passageiros de fabricação nacional a pessoa com deficiência física, visual ou auditiva (alíquota zero)</td><td>NF-e</td><td>art. 149, II, a</td></tr>
-          <tr><td><code>200058</code></td><td>Venda de automóvel de passageiros de fabricação nacional a pessoa com deficiência mental severa ou profunda (alíquota zero)</td><td>NF-e</td><td>art. 149, II, b</td></tr>
-          <tr><td><code>200059</code></td><td>Venda de automóvel de passageiros de fabricação nacional a pessoa com transtorno do espectro autista — TEA (alíquota zero)</td><td>NF-e</td><td>art. 149, II, c</td></tr>
-          <tr><td><code>410038</code></td><td>Incorporação do bem ao ativo imobilizado pelo próprio fabricante</td><td>NF-e</td><td>art. 412, IV</td></tr>
-          <tr><td><code>410039</code></td><td>Extração de bem mineral</td><td>NF-e</td><td>art. 412, V</td></tr>
-          <tr><td><code>510002</code></td><td>Diferimento de insumos agropecuários e aquícolas (Anexo IX) na importação</td><td>Duimp</td><td>art. 138, § 2º</td></tr>
-          <tr><td><code>550030</code></td><td>Permanência temporária para uso econômico, com pagamento proporcional</td><td>NF-e e Duimp</td><td>art. 89</td></tr>
-          <tr><td><code>550031</code></td><td>Permanência temporária de aeronaves, componentes e motores, com dispensa de pagamento</td><td>NF-e e Duimp</td><td>art. 89, § 4º</td></tr>
-          <tr><td><code>820010</code></td><td>Contranota de aquisição de produtor rural contribuinte</td><td>NF-e</td><td>art. 60</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <h3>Indicadores de documento alterados na v1.80</h3>
-    <ul>
-      <li><code>550024</code> e <code>550025</code> (Renaval): passam a valer na <strong>NF-e</strong>.</li>
-      <li><code>410029</code> (operações acobertadas somente pelo ICMS): passa a valer na <strong>NFCom</strong>.</li>
-      <li><code>200015</code> (automóveis para motoristas profissionais): deixa de valer na <strong>NFC-e</strong>.</li>
-      <li><code>200032</code> (medicamentos Anvisa/manipulação): deixa de valer na <strong>DIR</strong>.</li>
-      <li><code>515001</code> (diferimento de insumos agropecuários e aquícolas): deixa de valer na <strong>Duimp</strong> — na importação, o código próprio passa a ser o <code>510002</code>.</li>
-    </ul>
-    <h3>Medicamentos com alíquota zero — lista oficial de 31/12/2026</h3>
-    <p>A Portaria Conjunta MF/CGIBS nº 20/2026 divulga a lista de <strong>875 medicamentos</strong> com alíquota zero de IBS e CBS (art. 146 da LC nº 214/2025), por princípio ativo, destinação, NCM/SH e número de registro. Nesta busca, o enquadramento é o <code>200009</code> (soros e vacinas, <code>200053</code>); os demais medicamentos registrados ou manipulados usam o <code>200032</code>, com redução de 60%. A lista dos 875 itens <strong>não está incorporada a esta busca</strong>: confira o produto na lista oficial pelo registro e pela destinação, não só pelo NCM. Análise: <a href="https://silvioalbqrq.github.io/ato-rfb-cgibs/portarias-conjuntas/portaria-conjunta-20.html">Portaria Conjunta MF/CGIBS nº 20/2026</a>. Atualizado em 31/12/2026.</p>
-    <h3>Insumos para defensivos agropecuários — lista revisada de 31/12/2026</h3>
-    <p>A Portaria Conjunta MF/CGIBS nº 19/2026 divulga a lista revisada de <strong>116 insumos</strong> destinados à fabricação de defensivos agropecuários, com <strong>redução de 60%</strong> das alíquotas de IBS e CBS (Anexo IX da LC nº 214/2025), por NCM, descrição e número de registro no MAPA, com vigência imediata e cobrança a partir de <strong>01/03/2027</strong>. Nesta busca, o código de referência é o <code>200038</code> (CST 200, insumos do Anexo IX, redução de 60%, art. 138 da LC nº 214/2025); o diferimento usa o <code>515001</code> nas operações internas e o <code>510002</code> só na importação (Duimp). A lista dos 116 itens <strong>não está incorporada a esta busca</strong> — os itens de anexo seguem o snapshot v1.70 e os 116 insumos não entram no índice NCM → cClassTrib: confira o insumo na lista oficial pelo NCM, pela descrição, pelo registro no MAPA e pela destinação exclusiva à fabricação de defensivos agropecuários, não só pelo NCM. Íntegra oficial: <a href="https://www.cgibs.gov.br/upload/arquivos/202612/31222427-portaria-conjunta-mf-cgibs-n-19-261231-221304.pdf" target="_blank" rel="noopener">Portaria Conjunta MF/CGIBS nº 19/2026 (PDF, CGIBS)</a>. Análise: <a href="https://silvioalbqrq.github.io/ato-rfb-cgibs/portarias-conjuntas/portaria-conjunta-19.html">Portaria Conjunta MF/CGIBS nº 19/2026</a>. Atualizado em 31/12/2026.</p>
-  </section>
-
-  <section class="status" aria-labelledby="is-titulo" style="margin-bottom:1rem;">
-    <h2 id="is-titulo" style="margin-top:0;">Imposto Seletivo (IS) — classificação e alíquotas de 2027</h2>
-    <p>Incluído em <strong>31/12/2026</strong>. O IS incide sobre bens e serviços prejudiciais à saúde ou ao meio ambiente (LC nº 214/2025, Livro II), com alíquotas de 2027 na <strong>Lei nº 15.588/2026</strong> (arts. 17 a 31 e Anexos I a VI). As tabelas de domínio são do <strong>Informe Técnico 2026.004 v1.00</strong> (18/12/2026, Portal Nacional da NF-e): tabela <code>cClassTribIS</code> com <strong>39 códigos</strong> em <strong>5 CSTIS</strong> e tabela <code>NCMIS</code> com 149 linhas em 117 códigos de NCM; homologação em 21/01/2027 e produção em 02/02/2027 nas tabelas. <strong>Cobrança só a partir de 01/03/2027</strong>, marco único com CBS e IBS; até 28/02/2027 valem os tributos atuais. Na NF-e e na NFC-e, o grupo do IS traz <code>CSTIS</code> e <code>cClassTribIS</code> por item (NT 2026.013).</p>
-    <p><strong>Busca por NCM:</strong> ao buscar um NCM na janela 1, o resultado do IS aparece logo abaixo das janelas de busca, direto da <strong>tabela NCMIS oficial incorporada em 31/12/2026</strong> (planilhas do IT 2026.004 v1.00, Documentos &gt; Diversos do Portal Nacional da NF-e): 149 linhas em 117 códigos de NCM, 32 linhas com EXTIPI, com alíquota de 2027, linha do anexo, fator na importação, indicadores (<code>adRemIS</code>, <code>qTrib</code>, <code>gInfAlcool</code>) e vigência de cada linha (início em 02/02/2027; 39 linhas com fim em 31/12/2027). Linhas do mesmo NCM podem ter alíquotas diferentes conforme o EXTIPI — por exemplo, <code>2402.20.00</code> sem EXTIPI é cigarro (66,7% + R$ 3,50 por vintena) e com EXTIPI 01, feito à mão, é 37,5%. NCM sem linha na tabela não tem incidência do IS na classificação atual. <strong>Ressalva:</strong> na planilha oficial, a célula da regra de redução do código <code>200013</code> traz uma data em vez do texto da regra; as faixas de redução do pequeno produtor (40%, 20% e 10%) constam nos códigos <code>200014</code>/<code>200015</code> e no art. 22, IV, da Lei nº 15.588/2026. Confira o enquadramento final antes de emitir.</p>
-    <h3>CSTIS — situações tributárias do IS</h3>
-    <div class="tab-wrap" tabindex="0" role="region" aria-label="CSTIS do Imposto Seletivo">
-      <table>
-        <caption class="visually-hidden">Códigos de situação tributária do Imposto Seletivo</caption>
-        <thead><tr><th scope="col">CSTIS</th><th scope="col">Descrição</th><th scope="col">Grupo gIS</th><th scope="col">Grupo gRed</th></tr></thead>
-        <tbody>
-          <tr><td><code>000</code></td><td>Tributação integral</td><td>exige</td><td>não permite</td></tr>
-          <tr><td><code>200</code></td><td>Alíquota reduzida</td><td>exige</td><td>exige</td></tr>
-          <tr><td><code>400</code></td><td>Isenção</td><td>não permite</td><td>não permite</td></tr>
-          <tr><td><code>410</code></td><td>Imunidade e não incidência</td><td>não permite</td><td>não permite</td></tr>
-          <tr><td><code>550</code></td><td>Suspensão</td><td>exige</td><td>não permite</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <h3>Alíquotas de 2027 por produto e serviço (Lei nº 15.588/2026)</h3>
-    <div class="tab-wrap" tabindex="0" role="region" aria-label="Alíquotas do Imposto Seletivo em 2027">
-      <table>
-        <caption class="visually-hidden">Alíquotas do Imposto Seletivo em 2027 por produto e serviço</caption>
-        <thead><tr><th scope="col">Produto ou serviço (NCM)</th><th scope="col">Alíquota final</th><th scope="col">Base</th></tr></thead>
-        <tbody>
-          <tr><td>Bebidas açucaradas (2202.10.00)</td><td>2,6%</td><td>Anexo IV</td></tr>
-          <tr><td>Cervejas de malte (22.03)</td><td>4,2%</td><td>Anexo IV</td></tr>
-          <tr><td>Vinhos e fermentados (22.04 e 22.06, com exceções)</td><td>8%</td><td>Anexo IV</td></tr>
-          <tr><td>Vermutes (22.05)</td><td>12%</td><td>Anexo IV</td></tr>
-          <tr><td>Vinhos do Porto, da Madeira e de Xerez; fermentados acima de 14%; refrescantes abaixo de 8% (2208.90.00)</td><td>16%</td><td>Anexo IV</td></tr>
-          <tr><td>Cachaça e aguardentes de cana, salvo as de melaço (2208.40.00)</td><td>20%</td><td>Anexo IV</td></tr>
-          <tr><td>Demais destilados (22.08), inclusive rum de melaço</td><td>24%</td><td>Anexo IV</td></tr>
-          <tr><td>Cigarros e cigarrilhas (2402.20.00 e Ex 01 da 2402.10.00)</td><td>66,7% + R$ 3,50 por vintena</td><td>Anexo IV; art. 22, II</td></tr>
-          <tr><td>Demais produtos fumígenos (24.01 a 24.04)</td><td>37,5%</td><td>Anexo IV</td></tr>
-          <tr><td>Automóveis (87.03)</td><td>(6,3% + ajustes de sustentabilidade) × 1,21</td><td>Anexos I a III e V</td></tr>
-          <tr><td>Picapes e utilitários (8704.21, 8704.31, 8704.41.00, 8704.51.00, 8704.60.00, 8704.90.00)</td><td>(3,9% + ajustes) × 1,21</td><td>Anexos I a III e V</td></tr>
-          <tr><td>Aeronaves (88.02, exceto 8802.60.00)</td><td>6,8%</td><td>Anexo V</td></tr>
-          <tr><td>Barcos a motor (8903.3)</td><td>12%</td><td>Anexo V</td></tr>
-          <tr><td>Demais embarcações de recreio ou esporte a motor (89.03)</td><td>7,8%</td><td>Anexo V</td></tr>
-          <tr><td>Bens minerais extraídos (2601, 2701, 2709.00.10, 2711.11.00, 2711.21.00)</td><td>0% até 31/12/2027</td><td>art. 22, III, a, 3; cClassTribIS 200010</td></tr>
-          <tr><td>Concursos de prognósticos e fantasy sport</td><td>0,5%</td><td>art. 23; cClassTribIS 000006</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>Na importação, a alíquota <em>ad valorem</em> é multiplicada pelo fator de ajuste do art. 24: 1,45 para bebidas alcoólicas e açucaradas, 1,17 para veículos, embarcações e aeronaves e 1,00 nos demais casos. Reduções e não incidências de 2027: veículo de motorista profissional (táxi), de pessoa com deficiência ou TEA e veículo, embarcação ou aeronave sustentável com alíquota zero (art. 20); caminhão e bem de uso operacional das Forças Armadas ou da segurança pública sem incidência (art. 21); pequeno produtor de bebida alcoólica com redução de 40%, 20% ou 10% conforme o volume (art. 22, IV, e Anexo VI).</p>
-    <details class="filtros">
-      <summary>Os 39 códigos cClassTribIS (IT 2026.004 v1.00)</summary>
-      <div class="filtros-corpo">
-        <p><strong>CSTIS 000 — tributação integral:</strong> <code>000001</code> primeiro fornecimento de bem; <code>000002</code> arrematação em leilão público; <code>000003</code> transferência não onerosa de bem produzido; <code>000004</code> incorporação do bem ao ativo imobilizado pelo fabricante; <code>000005</code> consumo do bem pelo fabricante; <code>000006</code> concursos de prognósticos e fantasy sport; <code>000007</code> importação de bem material.</p>
-        <p><strong>CSTIS 200 — alíquota reduzida:</strong> <code>200001</code> veículo de motorista profissional (táxi); <code>200002</code> veículo de pessoa com deficiência ou TEA; <code>200003</code> veículo com registro de versão sustentável; <code>200004</code> embarcação sustentável; <code>200005</code> aeronave sustentável; <code>200006</code> ambulância, carro celular ou funerário; <code>200007</code> avião agrícola; <code>200008</code> embarcação de empresa de turismo; <code>200009</code> aeronave de linha regular ou aerofotogrametria; <code>200010</code> bens minerais extraídos; <code>200011</code> venda por loja franca de bem recebido com suspensão; <code>200012</code> aeronave de táxi-aéreo; <code>200013</code> a <code>200015</code> bebida alcoólica de pequeno produtor (primeiro fornecimento, transferência não onerosa e consumo pelo fabricante).</p>
-        <p><strong>CSTIS 400 — isenção:</strong> <code>400001</code> bagagem de viajante ou tripulante; <code>400002</code> remessa internacional em regime de tributação simplificada.</p>
-        <p><strong>CSTIS 410 — imunidade e não incidência:</strong> <code>410001</code> exportação, exceto bens minerais; <code>410002</code> bebida alcoólica ou fumígeno fora de embalagem primária; <code>410003</code> bem já tributado pelo IS; <code>410004</code> remessa e retorno sem fornecimento; <code>410005</code> bem com IBS/CBS reduzidos em 60%; <code>410006</code> uso ou consumo de bordo internacional; <code>410007</code> importação sem incidência; <code>410008</code> caminhão; <code>410009</code> uso operacional das Forças Armadas ou segurança pública; <code>410010</code> embarcação sem motor da posição 89.03; <code>410011</code> nota de multa e juros de fumígeno com base de 15% do varejo.</p>
-        <p><strong>CSTIS 550 — suspensão:</strong> <code>550001</code> fornecimento a empresa comercial exportadora; <code>550002</code> importação em regime aduaneiro especial ou ZPE; <code>550003</code> aquisição por loja franca; <code>550004</code> admissão temporária para utilização econômica.</p>
-      </div>
-    </details>
-    <p>Fontes: <a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm" target="_blank" rel="noopener">Lei nº 15.588/2026 (Planalto)</a>; Informe Técnico 2026.004 v1.00 e tabelas cClassTribIS e NCMIS no <a href="https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=/NJarYc9nus=" target="_blank" rel="noopener">Portal Nacional da NF-e, Documentos &gt; Diversos</a>; <a href="https://silvioalbqrq.github.io/ato-rfb-cgibs/notas-tecnicas/nt-2026-013-nfe-nfce-imposto-seletivo.html" target="_blank" rel="noopener">NT 2026.013 — Imposto Seletivo na NF-e e na NFC-e</a>. Atualizado em 31/12/2026.</p>
-  </section>
-
-  <div class="buscas-lado">
+  <div class="buscas-lado" id="consulta">
   <search class="busca" aria-labelledby="busca1-titulo">
-    <h2 id="busca1-titulo" class="busca-rotulo"><label for="q">Busca NCM — CST × cClassTrib</label></h2>
-    <input id="q" type="search" placeholder="CST, cClassTrib, palavra, NCM ou descrição do produto — ex.: 200003, medicamento, 07082000, feijão"
-      autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"
-      aria-describedby="dica-q">
-    <p class="dica" id="dica-q">Exclusiva para mercadorias: CST, cClassTrib, NCM (7+ dígitos) ou palavras da descrição do produto.</p>
+    <h2 id="busca1-titulo" class="busca-rotulo"><label for="q">1 · Mercadorias — produto, código ou NCM</label></h2>
+    <div class="campo-busca">
+      <input id="q" type="search" placeholder="Ex.: 200032, medicamentos, cerveja, 2402.20.00"
+        autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"
+        aria-describedby="dica-q">
+      <button type="button" class="btn btn-limpar" id="btnLimparBusca" hidden>Limpar</button>
+    </div>
+    <p class="dica" id="dica-q">Para mercadorias: digite o código de 6 dígitos (cClassTrib), o NCM com ou sem pontos, ou uma palavra do produto. A resposta aparece logo abaixo, enquanto você digita.</p>
+    <p class="exemplos"><span>Exemplos:</span>
+      <button type="button" class="chip" data-exemplo="200032" data-alvo="q">200032</button>
+      <button type="button" class="chip" data-exemplo="medicamentos" data-alvo="q">medicamentos</button>
+      <button type="button" class="chip" data-exemplo="cerveja" data-alvo="q">cerveja</button>
+      <button type="button" class="chip" data-exemplo="cigarro" data-alvo="q">cigarro</button>
+      <button type="button" class="chip" data-exemplo="2402.20.00" data-alvo="q">NCM 2402.20.00</button>
+    </p>
     <fieldset class="visao">
       <legend class="visually-hidden">Modo de exibição dos resultados</legend>
       <label><input type="radio" name="view" value="grupo" checked> Agrupada por CST</label>
@@ -190,14 +108,22 @@
   </search>
 
   <search class="busca" id="buscaAnexo8" aria-labelledby="busca2-titulo">
-    <h2 id="busca2-titulo" class="busca-rotulo"><label for="q8">Busca NBS e serviços — Anexo VIII</label></h2>
-    <input id="q8" type="search" placeholder="NBS, serviço, IndOp, cClassTrib ou item da LC 116 — ex.: 1.1502.10.00, desinfecção, 030101, 200029, saúde"
-      autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"
-      aria-describedby="dica-q8">
-    <p class="dica" id="dica-q8">Exclusiva para serviços: correlação Item LC 116 → NBS → PS Onerosa / Adq. Exterior / IndOp / Local de incidência → cClassTrib.
-      Nomes de cClassTrib conforme a planilha v1.02.00; em divergência com a base da busca (IT 2025.002 v1.80), prevalece a base v1.80. Ver nota da v1.80 acima.
+    <h2 id="busca2-titulo" class="busca-rotulo"><label for="q8">2 · Serviços — nome do serviço ou NBS</label></h2>
+    <div class="campo-busca">
+      <input id="q8" type="search" placeholder="Ex.: desinfecção, saúde, 1.1502.10.00"
+        autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"
+        aria-describedby="dica-q8">
+      <button type="button" class="btn btn-limpar" id="btnLimparBusca8" hidden>Limpar</button>
+    </div>
+    <p class="dica" id="dica-q8">Para serviços: digite uma palavra do serviço, o NBS ou o item da LC 116. A correlação completa (Item LC 116 → NBS → IndOp → cClassTrib) aparece abaixo.
+      Nomes de cClassTrib conforme a planilha v1.02.00; em divergência com a base da busca (IT 2025.002 v1.80), prevalece a base v1.80. Ver os avisos e bases técnicas abaixo dos resultados.
       <span id="versao8" class="contador"></span>
       <span id="contador8" class="contador"></span></p>
+    <p class="exemplos"><span>Exemplos:</span>
+      <button type="button" class="chip" data-exemplo="desinfecção" data-alvo="q8">desinfecção</button>
+      <button type="button" class="chip" data-exemplo="saúde" data-alvo="q8">saúde</button>
+      <button type="button" class="chip" data-exemplo="1.1502.10.00" data-alvo="q8">NBS 1.1502.10.00</button>
+    </p>
     <div class="acoes">
       <button type="button" id="btnCsv8" class="btn">Exportar CSV do Anexo VIII</button>
     </div>
@@ -206,16 +132,12 @@
 
   <section id="resultadoIS" aria-label="Resultado do Imposto Seletivo para o NCM buscado"></section>
 
+  <section id="resultados" aria-label="Resultados de mercadorias"></section>
+
   <section id="resultados8" aria-label="Resultados de serviços (Anexo VIII)"></section>
 
-  <details class="filtros" id="painelRegra8">
-    <summary>Regra de incidência → IndOp (matriz do Anexo VIII)</summary>
-    <p class="dica">Matriz genérica PS Onerosa × Adq. Exterior (Anexo VII); nem todo IndOp listado possui correlação nesta versão da planilha.</p>
-    <div class="tab-wrap" id="regra8" tabindex="0" role="region" aria-label="Matriz de regra de incidência por IndOp"></div>
-  </details>
-
-  <details class="filtros" id="painelFiltros" open>
-    <summary>Filtros avançados <span id="contador" class="contador"></span></summary>
+  <details class="filtros" id="painelFiltros">
+    <summary>Filtros avançados e exportação (opcional) <span id="contador" class="contador"></span></summary>
     <search class="filtros-corpo" aria-label="Filtros avançados de mercadorias">
     <div class="grade">
 
@@ -283,7 +205,128 @@
     </search>
   </details>
 
-  <section id="resultados" aria-label="Resultados de mercadorias"></section>
+  <details class="filtros" id="painelRegra8">
+    <summary>Regra de incidência → IndOp (matriz do Anexo VIII)</summary>
+    <p class="dica">Matriz genérica PS Onerosa × Adq. Exterior (Anexo VII); nem todo IndOp listado possui correlação nesta versão da planilha.</p>
+    <div class="tab-wrap" id="regra8" tabindex="0" role="region" aria-label="Matriz de regra de incidência por IndOp"></div>
+  </details>
+
+  <details class="filtros" id="glossario">
+    <summary>Glossário rápido das siglas do resultado</summary>
+    <div class="filtros-corpo glossario">
+      <dl class="dl">
+        <dt>CST</dt><dd>Código de Situação Tributária do IBS/CBS (ex.: 000 tributação integral, 200 alíquota reduzida).</dd>
+        <dt>cClassTrib</dt><dd>Código de Classificação Tributária do IBS/CBS, com 6 dígitos (ex.: 200032).</dd>
+        <dt>CSTIS / cClassTribIS</dt><dd>Os equivalentes no Imposto Seletivo (IS).</dd>
+        <dt>NCM</dt><dd>Código do produto na Nomenclatura Comum do Mercosul, com 8 dígitos; pode digitar com ou sem pontos.</dd>
+        <dt>NBS</dt><dd>Código do serviço na Nomenclatura Brasileira de Serviços.</dd>
+        <dt>DF-e</dt><dd>Documentos fiscais eletrônicos em que a classificação pode ser usada (NF-e, NFC-e, CT-e, NFS-e etc.).</dd>
+        <dt>DIR / DUIMP</dt><dd>Documentos de importação indicados na base oficial entre os DF-e aplicáveis; se a sigla não aparece na linha, a classificação não vale naquele documento.</dd>
+        <dt>TR / CP / EC</dt><dd>Indicadores da classificação: tributação regular, permite crédito presumido e estorno de crédito (✓ = sim).</dd>
+        <dt>IndOp</dt><dd>Indicador da operação na correlação de serviços do Anexo VIII; passe o cursor sobre o código para ver o tipo de operação.</dd>
+        <dt>EXTIPI</dt><dd>Destaque adicional do NCM na tabela do Imposto Seletivo: linhas do mesmo NCM com EXTIPI diferente podem ter alíquotas diferentes.</dd>
+      </dl>
+    </div>
+  </details>
+
+  <details class="avisos" id="avisos">
+    <summary>Avisos e bases técnicas (atualizados em 31/12/2026) — IT 2025.002 v1.80, Portarias nº 19 e 20/2026 e Imposto Seletivo</summary>
+    <div class="avisos-corpo">
+  <section class="status" aria-labelledby="v180-titulo" style="margin-bottom:1rem;">
+    <h2 id="v180-titulo" style="margin-top:0;">IT 2025.002 v1.80 — base incorporada em 30/12/2026</h2>
+    <p>A versão <strong>1.80</strong> do Informe Técnico 2025.002, divulgada em 23/12/2026, traz <strong>182 códigos</strong> <code>cClassTrib</code>, <strong>179 vigentes</strong> e os mesmos <strong>18 CST</strong>, com implantação em homologação e produção até 04/01/2027. Cobrança de IBS/CBS só a partir de 01/03/2027; até 28/02/2027 valem os tributos atuais e, no Simples puro, não há destaque obrigatório de IBS/CBS.</p>
+    <p>Em <strong>30/12/2026</strong>, a base completa v1.80 foi incorporada à busca a partir da planilha oficial da tabela de CST e cClassTrib publicada em 23/12/2026 no Portal da Conformidade Fácil (SEFAZ-RS): os 9 códigos novos e os indicadores alterados abaixo já entram na busca e nos filtros. Os itens de anexo (NCM/NBS) dos códigos anteriores seguem do snapshot do Portal; os códigos novos ainda não têm itens de anexo nesta base. Detalhe: <a href="https://silvioalbqrq.github.io/ato-rfb-cgibs/notas-tecnicas/it-2025-002-v180-cclasstrib.html" target="_blank" rel="noopener">IT 2025.002 v1.80 — análise e fontes</a>.</p>
+    <h3>9 códigos novos na v1.80</h3>
+    <div class="tab-wrap" tabindex="0" role="region" aria-label="Códigos novos do IT 2025.002 v1.80">
+      <table>
+        <caption class="visually-hidden">Códigos cClassTrib novos na versão 1.80</caption>
+        <thead><tr><th scope="col">cClassTrib</th><th scope="col">Situação</th><th scope="col">Documento</th><th scope="col">Base na LC nº 214/2025</th></tr></thead>
+        <tbody>
+          <tr><td><code>200057</code></td><td>Venda de automóvel de passageiros de fabricação nacional a pessoa com deficiência física, visual ou auditiva (alíquota zero)</td><td>NF-e</td><td>art. 149, II, a</td></tr>
+          <tr><td><code>200058</code></td><td>Venda de automóvel de passageiros de fabricação nacional a pessoa com deficiência mental severa ou profunda (alíquota zero)</td><td>NF-e</td><td>art. 149, II, b</td></tr>
+          <tr><td><code>200059</code></td><td>Venda de automóvel de passageiros de fabricação nacional a pessoa com transtorno do espectro autista — TEA (alíquota zero)</td><td>NF-e</td><td>art. 149, II, c</td></tr>
+          <tr><td><code>410038</code></td><td>Incorporação do bem ao ativo imobilizado pelo próprio fabricante</td><td>NF-e</td><td>art. 412, IV</td></tr>
+          <tr><td><code>410039</code></td><td>Extração de bem mineral</td><td>NF-e</td><td>art. 412, V</td></tr>
+          <tr><td><code>510002</code></td><td>Diferimento de insumos agropecuários e aquícolas (Anexo IX) na importação</td><td>Duimp</td><td>art. 138, § 2º</td></tr>
+          <tr><td><code>550030</code></td><td>Permanência temporária para uso econômico, com pagamento proporcional</td><td>NF-e e Duimp</td><td>art. 89</td></tr>
+          <tr><td><code>550031</code></td><td>Permanência temporária de aeronaves, componentes e motores, com dispensa de pagamento</td><td>NF-e e Duimp</td><td>art. 89, § 4º</td></tr>
+          <tr><td><code>820010</code></td><td>Contranota de aquisição de produtor rural contribuinte</td><td>NF-e</td><td>art. 60</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Indicadores de documento alterados na v1.80</h3>
+    <ul>
+      <li><code>550024</code> e <code>550025</code> (Renaval): passam a valer na <strong>NF-e</strong>.</li>
+      <li><code>410029</code> (operações acobertadas somente pelo ICMS): passa a valer na <strong>NFCom</strong>.</li>
+      <li><code>200015</code> (automóveis para motoristas profissionais): deixa de valer na <strong>NFC-e</strong>.</li>
+      <li><code>200032</code> (medicamentos Anvisa/manipulação): deixa de valer na <strong>DIR</strong>.</li>
+      <li><code>515001</code> (diferimento de insumos agropecuários e aquícolas): deixa de valer na <strong>Duimp</strong> — na importação, o código próprio passa a ser o <code>510002</code>.</li>
+    </ul>
+    <h3>Medicamentos com alíquota zero — lista oficial de 31/12/2026</h3>
+    <p>A Portaria Conjunta MF/CGIBS nº 20/2026 divulga a lista de <strong>875 medicamentos</strong> com alíquota zero de IBS e CBS (art. 146 da LC nº 214/2025), por princípio ativo, destinação, NCM/SH e número de registro. Nesta busca, o enquadramento é o <code>200009</code> (soros e vacinas, <code>200053</code>); os demais medicamentos registrados ou manipulados usam o <code>200032</code>, com redução de 60%. A lista dos 875 itens <strong>não está incorporada a esta busca</strong>: confira o produto na lista oficial pelo registro e pela destinação, não só pelo NCM. Análise: <a href="https://silvioalbqrq.github.io/ato-rfb-cgibs/portarias-conjuntas/portaria-conjunta-20.html">Portaria Conjunta MF/CGIBS nº 20/2026</a>. Atualizado em 31/12/2026.</p>
+    <h3>Insumos para defensivos agropecuários — lista revisada de 31/12/2026</h3>
+    <p>A Portaria Conjunta MF/CGIBS nº 19/2026 divulga a lista revisada de <strong>116 insumos</strong> destinados à fabricação de defensivos agropecuários, com <strong>redução de 60%</strong> das alíquotas de IBS e CBS (Anexo IX da LC nº 214/2025), por NCM, descrição e número de registro no MAPA, com vigência imediata e cobrança a partir de <strong>01/03/2027</strong>. Nesta busca, o código de referência é o <code>200038</code> (CST 200, insumos do Anexo IX, redução de 60%, art. 138 da LC nº 214/2025); o diferimento usa o <code>515001</code> nas operações internas e o <code>510002</code> só na importação (Duimp). A lista dos 116 itens <strong>não está incorporada a esta busca</strong> — os itens de anexo seguem o snapshot v1.70 e os 116 insumos não entram no índice NCM → cClassTrib: confira o insumo na lista oficial pelo NCM, pela descrição, pelo registro no MAPA e pela destinação exclusiva à fabricação de defensivos agropecuários, não só pelo NCM. Íntegra oficial: <a href="https://www.cgibs.gov.br/upload/arquivos/202612/31222427-portaria-conjunta-mf-cgibs-n-19-261231-221304.pdf" target="_blank" rel="noopener">Portaria Conjunta MF/CGIBS nº 19/2026 (PDF, CGIBS)</a>. Análise: <a href="https://silvioalbqrq.github.io/ato-rfb-cgibs/portarias-conjuntas/portaria-conjunta-19.html">Portaria Conjunta MF/CGIBS nº 19/2026</a>. Atualizado em 31/12/2026.</p>
+  </section>
+
+  <section class="status" aria-labelledby="is-titulo" style="margin-bottom:1rem;">
+    <h2 id="is-titulo" style="margin-top:0;">Imposto Seletivo (IS) — classificação e alíquotas de 2027</h2>
+    <p>Incluído em <strong>31/12/2026</strong>. O IS incide sobre bens e serviços prejudiciais à saúde ou ao meio ambiente (LC nº 214/2025, Livro II), com alíquotas de 2027 na <strong>Lei nº 15.588/2026</strong> (arts. 17 a 31 e Anexos I a VI). As tabelas de domínio são do <strong>Informe Técnico 2026.004 v1.00</strong> (18/12/2026, Portal Nacional da NF-e): tabela <code>cClassTribIS</code> com <strong>39 códigos</strong> em <strong>5 CSTIS</strong> e tabela <code>NCMIS</code> com 149 linhas em 117 códigos de NCM; homologação em 21/01/2027 e produção em 02/02/2027 nas tabelas. <strong>Cobrança só a partir de 01/03/2027</strong>, marco único com CBS e IBS; até 28/02/2027 valem os tributos atuais. Na NF-e e na NFC-e, o grupo do IS traz <code>CSTIS</code> e <code>cClassTribIS</code> por item (NT 2026.013).</p>
+    <p><strong>Busca por NCM:</strong> ao buscar um NCM na caixa 1 (mercadorias), o resultado do IS aparece logo abaixo das janelas de busca, direto da <strong>tabela NCMIS oficial incorporada em 31/12/2026</strong> (planilhas do IT 2026.004 v1.00, Documentos &gt; Diversos do Portal Nacional da NF-e): 149 linhas em 117 códigos de NCM, 32 linhas com EXTIPI, com alíquota de 2027, linha do anexo, fator na importação, indicadores (<code>adRemIS</code>, <code>qTrib</code>, <code>gInfAlcool</code>) e vigência de cada linha (início em 02/02/2027; 39 linhas com fim em 31/12/2027). Linhas do mesmo NCM podem ter alíquotas diferentes conforme o EXTIPI — por exemplo, <code>2402.20.00</code> sem EXTIPI é cigarro (66,7% + R$ 3,50 por vintena) e com EXTIPI 01, feito à mão, é 37,5%. NCM sem linha na tabela não tem incidência do IS na classificação atual. <strong>Ressalva:</strong> na planilha oficial, a célula da regra de redução do código <code>200013</code> traz uma data em vez do texto da regra; as faixas de redução do pequeno produtor (40%, 20% e 10%) constam nos códigos <code>200014</code>/<code>200015</code> e no art. 22, IV, da Lei nº 15.588/2026. Confira o enquadramento final antes de emitir.</p>
+    <h3>CSTIS — situações tributárias do IS</h3>
+    <div class="tab-wrap" tabindex="0" role="region" aria-label="CSTIS do Imposto Seletivo">
+      <table>
+        <caption class="visually-hidden">Códigos de situação tributária do Imposto Seletivo</caption>
+        <thead><tr><th scope="col">CSTIS</th><th scope="col">Descrição</th><th scope="col">Grupo gIS</th><th scope="col">Grupo gRed</th></tr></thead>
+        <tbody>
+          <tr><td><code>000</code></td><td>Tributação integral</td><td>exige</td><td>não permite</td></tr>
+          <tr><td><code>200</code></td><td>Alíquota reduzida</td><td>exige</td><td>exige</td></tr>
+          <tr><td><code>400</code></td><td>Isenção</td><td>não permite</td><td>não permite</td></tr>
+          <tr><td><code>410</code></td><td>Imunidade e não incidência</td><td>não permite</td><td>não permite</td></tr>
+          <tr><td><code>550</code></td><td>Suspensão</td><td>exige</td><td>não permite</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Alíquotas de 2027 por produto e serviço (Lei nº 15.588/2026)</h3>
+    <div class="tab-wrap" tabindex="0" role="region" aria-label="Alíquotas do Imposto Seletivo em 2027">
+      <table>
+        <caption class="visually-hidden">Alíquotas do Imposto Seletivo em 2027 por produto e serviço</caption>
+        <thead><tr><th scope="col">Produto ou serviço (NCM)</th><th scope="col">Alíquota final</th><th scope="col">Base</th></tr></thead>
+        <tbody>
+          <tr><td>Bebidas açucaradas (2202.10.00)</td><td>2,6%</td><td>Anexo IV</td></tr>
+          <tr><td>Cervejas de malte (22.03)</td><td>4,2%</td><td>Anexo IV</td></tr>
+          <tr><td>Vinhos e fermentados (22.04 e 22.06, com exceções)</td><td>8%</td><td>Anexo IV</td></tr>
+          <tr><td>Vermutes (22.05)</td><td>12%</td><td>Anexo IV</td></tr>
+          <tr><td>Vinhos do Porto, da Madeira e de Xerez; fermentados acima de 14%; refrescantes abaixo de 8% (2208.90.00)</td><td>16%</td><td>Anexo IV</td></tr>
+          <tr><td>Cachaça e aguardentes de cana, salvo as de melaço (2208.40.00)</td><td>20%</td><td>Anexo IV</td></tr>
+          <tr><td>Demais destilados (22.08), inclusive rum de melaço</td><td>24%</td><td>Anexo IV</td></tr>
+          <tr><td>Cigarros e cigarrilhas (2402.20.00 e Ex 01 da 2402.10.00)</td><td>66,7% + R$ 3,50 por vintena</td><td>Anexo IV; art. 22, II</td></tr>
+          <tr><td>Demais produtos fumígenos (24.01 a 24.04)</td><td>37,5%</td><td>Anexo IV</td></tr>
+          <tr><td>Automóveis (87.03)</td><td>(6,3% + ajustes de sustentabilidade) × 1,21</td><td>Anexos I a III e V</td></tr>
+          <tr><td>Picapes e utilitários (8704.21, 8704.31, 8704.41.00, 8704.51.00, 8704.60.00, 8704.90.00)</td><td>(3,9% + ajustes) × 1,21</td><td>Anexos I a III e V</td></tr>
+          <tr><td>Aeronaves (88.02, exceto 8802.60.00)</td><td>6,8%</td><td>Anexo V</td></tr>
+          <tr><td>Barcos a motor (8903.3)</td><td>12%</td><td>Anexo V</td></tr>
+          <tr><td>Demais embarcações de recreio ou esporte a motor (89.03)</td><td>7,8%</td><td>Anexo V</td></tr>
+          <tr><td>Bens minerais extraídos (2601, 2701, 2709.00.10, 2711.11.00, 2711.21.00)</td><td>0% até 31/12/2027</td><td>art. 22, III, a, 3; cClassTribIS 200010</td></tr>
+          <tr><td>Concursos de prognósticos e fantasy sport</td><td>0,5%</td><td>art. 23; cClassTribIS 000006</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Na importação, a alíquota <em>ad valorem</em> é multiplicada pelo fator de ajuste do art. 24: 1,45 para bebidas alcoólicas e açucaradas, 1,17 para veículos, embarcações e aeronaves e 1,00 nos demais casos. Reduções e não incidências de 2027: veículo de motorista profissional (táxi), de pessoa com deficiência ou TEA e veículo, embarcação ou aeronave sustentável com alíquota zero (art. 20); caminhão e bem de uso operacional das Forças Armadas ou da segurança pública sem incidência (art. 21); pequeno produtor de bebida alcoólica com redução de 40%, 20% ou 10% conforme o volume (art. 22, IV, e Anexo VI).</p>
+    <details class="filtros">
+      <summary>Os 39 códigos cClassTribIS (IT 2026.004 v1.00)</summary>
+      <div class="filtros-corpo">
+        <p><strong>CSTIS 000 — tributação integral:</strong> <code>000001</code> primeiro fornecimento de bem; <code>000002</code> arrematação em leilão público; <code>000003</code> transferência não onerosa de bem produzido; <code>000004</code> incorporação do bem ao ativo imobilizado pelo fabricante; <code>000005</code> consumo do bem pelo fabricante; <code>000006</code> concursos de prognósticos e fantasy sport; <code>000007</code> importação de bem material.</p>
+        <p><strong>CSTIS 200 — alíquota reduzida:</strong> <code>200001</code> veículo de motorista profissional (táxi); <code>200002</code> veículo de pessoa com deficiência ou TEA; <code>200003</code> veículo com registro de versão sustentável; <code>200004</code> embarcação sustentável; <code>200005</code> aeronave sustentável; <code>200006</code> ambulância, carro celular ou funerário; <code>200007</code> avião agrícola; <code>200008</code> embarcação de empresa de turismo; <code>200009</code> aeronave de linha regular ou aerofotogrametria; <code>200010</code> bens minerais extraídos; <code>200011</code> venda por loja franca de bem recebido com suspensão; <code>200012</code> aeronave de táxi-aéreo; <code>200013</code> a <code>200015</code> bebida alcoólica de pequeno produtor (primeiro fornecimento, transferência não onerosa e consumo pelo fabricante).</p>
+        <p><strong>CSTIS 400 — isenção:</strong> <code>400001</code> bagagem de viajante ou tripulante; <code>400002</code> remessa internacional em regime de tributação simplificada.</p>
+        <p><strong>CSTIS 410 — imunidade e não incidência:</strong> <code>410001</code> exportação, exceto bens minerais; <code>410002</code> bebida alcoólica ou fumígeno fora de embalagem primária; <code>410003</code> bem já tributado pelo IS; <code>410004</code> remessa e retorno sem fornecimento; <code>410005</code> bem com IBS/CBS reduzidos em 60%; <code>410006</code> uso ou consumo de bordo internacional; <code>410007</code> importação sem incidência; <code>410008</code> caminhão; <code>410009</code> uso operacional das Forças Armadas ou segurança pública; <code>410010</code> embarcação sem motor da posição 89.03; <code>410011</code> nota de multa e juros de fumígeno com base de 15% do varejo.</p>
+        <p><strong>CSTIS 550 — suspensão:</strong> <code>550001</code> fornecimento a empresa comercial exportadora; <code>550002</code> importação em regime aduaneiro especial ou ZPE; <code>550003</code> aquisição por loja franca; <code>550004</code> admissão temporária para utilização econômica.</p>
+      </div>
+    </details>
+    <p>Fontes: <a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm" target="_blank" rel="noopener">Lei nº 15.588/2026 (Planalto)</a>; Informe Técnico 2026.004 v1.00 e tabelas cClassTribIS e NCMIS no <a href="https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=/NJarYc9nus=" target="_blank" rel="noopener">Portal Nacional da NF-e, Documentos &gt; Diversos</a>; <a href="https://silvioalbqrq.github.io/ato-rfb-cgibs/notas-tecnicas/nt-2026-013-nfe-nfce-imposto-seletivo.html" target="_blank" rel="noopener">NT 2026.013 — Imposto Seletivo na NF-e e na NFC-e</a>. Atualizado em 31/12/2026.</p>
+  </section>
+
+    </div>
+  </details>
 
 </main>
 
@@ -300,7 +343,7 @@
     <div class="cols">
       <div>
         <h2>Base técnica</h2>
-        <p>IT 2025.002 v1.80 (182 códigos · 179 vigentes · 18 CST) · base v1.80 incorporada à busca · Anexo VIII v1.02.00 · Imposto Seletivo IT 2026.004 v1.00 (5 CSTIS · 39 cClassTribIS) · atualizado em 31/12/2026</p>
+        <p>IT 2025.002 v1.80 (182 códigos · 179 vigentes · 18 CST) · base v1.80 incorporada à busca · Anexo VIII v1.02.00 · Imposto Seletivo IT 2026.004 v1.00 (5 CSTIS · 39 cClassTribIS) · atualizado em 01/01/2027</p>
         <p>Fonte: Portal da Conformidade Fácil (SEFAZ-RS)</p>
       </div>
       <div>
@@ -313,10 +356,10 @@
     </div>
     <p class="aviso">Consulta não oficial, sem vínculo com SEFAZ/Receita. Para uso fiscal, confirme sempre no
       <a href="https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria" target="_blank" rel="noopener">portal oficial</a>.
-      Base da busca atualizada em 30/12/2026 para o IT 2025.002 v1.80, a partir da planilha oficial de 23/12/2026; Imposto Seletivo incluído em 31/12/2026 (Lei nº 15.588/2026 e IT 2026.004 v1.00, tabela NCMIS oficial de 149 linhas em 117 NCM incorporada à busca por NCM); itens de anexo (NCM/NBS) dos códigos anteriores do snapshot do Portal de 07/10/2026 · <span id="rodape8">Anexo VIII v1.02.00 (08/11/2026)</span> — atualize com <code>python scripts/atualizar_planilha.py planilha.xlsx</code>, <code>python scripts/atualizar.py portal.html</code> e <code>python scripts/atualizar_anexo8.py planilha.xlsx</code>.</p>
+      Base da busca atualizada em 30/12/2026 para o IT 2025.002 v1.80, a partir da planilha oficial de 23/12/2026; Imposto Seletivo incluído em 31/12/2026 (Lei nº 15.588/2026 e IT 2026.004 v1.00, tabela NCMIS oficial de 149 linhas em 117 NCM incorporada à busca por NCM); itens de anexo (NCM/NBS) dos códigos anteriores do snapshot do Portal de 07/10/2026 · <span id="rodape8">Anexo VIII v1.02.00 (08/11/2026)</span>. Consulta reorganizada em 01/01/2027 para facilitar o uso pelo visitante, sem alteração dos dados tributários.</p>
   </div>
 </footer>
 
-<script src="assets/app.js?v=20261231c" defer></script>
+<script src="assets/app.js?v=20270101a" defer></script>
 </body>
 </html>

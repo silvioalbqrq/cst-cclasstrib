@@ -31,7 +31,7 @@ const FILHO_FLAGS = ["IndTribRegular", "IndPermiteCredPres", "IndEstornoCred"];
 
 // Versão dos assets para cache-busting (?v=). Lida do <meta name="asset-v">
 // para que o preload do resumo.json use exatamente a mesma URL do fetch.
-const ASSET_V = document.querySelector('meta[name="asset-v"]')?.content || "20261231c";
+const ASSET_V = document.querySelector('meta[name="asset-v"]')?.content || "20270101a";
 const urlV = (p) => `${p}?v=${ASSET_V}`;
 
 let DATA = [];
@@ -422,7 +422,7 @@ function renderAnexo8() {
     const curto = q.trim().length > 0 && !q.trim().split(/\s+/).some((w) => w.length >= 2);
     box.innerHTML = curto
       ? `<div class="vazio">Termo muito curto — digite ao menos 2 letras ou um código (NBS, IndOp, cClassTrib).</div>`
-      : `<div class="vazio">Nenhum resultado para "${esc(q)}" no Anexo VIII.</div>`;
+      : `<div class="vazio"><strong>Nada encontrado para “${esc(q.trim())}” nos serviços.</strong><br>Confira a digitação e tente uma palavra do serviço (ex.: desinfecção), o NBS ou o item da LC 116. Se for mercadoria, use a caixa 1.</div>`;
     anunciar(curto
       ? "Termo muito curto para a busca do Anexo VIII."
       : `Nenhum resultado no Anexo VIII para ${q.trim()}.`);
@@ -556,10 +556,10 @@ function linhaFilho(f, comCst, ncmBadge) {
 const headFilho = (comCst, caption) => `<caption class="visually-hidden">${esc(caption)}</caption><thead><tr>
   ${comCst ? '<th scope="col">CST</th>' : ""}
   <th scope="col">cClassTrib</th><th scope="col">Descrição</th><th scope="col">Tipo alíq.</th><th scope="col">Redução</th>
-  <th scope="col">TR<span class="visually-hidden"> — tributação regular</span></th>
-  <th scope="col">CP<span class="visually-hidden"> — permite crédito presumido</span></th>
-  <th scope="col">EC<span class="visually-hidden"> — estorno de crédito</span></th>
-  <th scope="col">DF-e</th>
+  <th scope="col" title="Tributação regular">TR<span class="visually-hidden"> — tributação regular</span></th>
+  <th scope="col" title="Permite crédito presumido">CP<span class="visually-hidden"> — permite crédito presumido</span></th>
+  <th scope="col" title="Estorno de crédito">EC<span class="visually-hidden"> — estorno de crédito</span></th>
+  <th scope="col" title="Documentos fiscais eletrônicos em que a classificação pode ser usada">DF-e</th>
   <th scope="col">Anexos<span class="visually-hidden"> — itens de anexo NCM/NBS</span></th><th scope="col"><span class="visually-hidden">Ações</span></th>
 </tr></thead>`;
 
@@ -567,6 +567,31 @@ function descBox(descs) {
   const linhas = Object.keys(descs).sort().map((cod) =>
     `<div><code>${esc(cod)}</code> — ${esc(descs[cod])}</div>`).join("");
   return `<div class="ncm-desc"><strong>NCM consultado:</strong>${linhas}</div>`;
+}
+
+function textoReducao(f) {
+  const ibs = Number(f.PercRedIbs || 0), cbs = Number(f.PercRedCbs || 0);
+  if (ibs === 100 && cbs === 100) return "alíquota zero (redução de 100% do IBS e da CBS)";
+  if (ibs === cbs && ibs > 0) return `redução de ${fmtPerc(ibs)} das alíquotas de IBS e CBS`;
+  if (ibs > 0 || cbs > 0) return `redução de IBS ${fmtPerc(ibs)} e CBS ${fmtPerc(cbs)}`;
+  return "sem redução indicada nesta classificação";
+}
+
+function resumoResposta(filtered, F, total) {
+  if (!F.q || !total) return "";
+  const termo = $("q").value.trim();
+  if (total === 1) {
+    const g = filtered[0], f = g.filhos[0];
+    const dfes = dfesOf(f);
+    return `<div class="resumo-resposta"><strong>Resposta:</strong> para “${esc(termo)}”, a classificação é ` +
+      `<code>${esc(f.CodClassTrib)}</code> (CST ${esc(g.pai.Cst)} — ${esc(g.pai.NomeCst || "")}): ` +
+      `${esc((f.NomeReduzido || "").trim())} — <strong>${esc(textoReducao(f))}</strong>` +
+      (dfes.length ? `; documentos: ${esc(dfes.join(", "))}` : "") +
+      `. Detalhes e indicadores na tabela abaixo.</div>`;
+  }
+  return `<div class="resumo-resposta"><strong>${total} classificações encontradas</strong> para “${esc(termo)}”. ` +
+    `Compare a descrição e a redução de cada uma para escolher o enquadramento; ` +
+    `se souber o código de 6 dígitos ou o NCM completo, a resposta fica direta.</div>`;
 }
 
 function render(filtered, F) {
@@ -583,17 +608,22 @@ function render(filtered, F) {
       $("contador").textContent = "NCM localizado · sem vínculos com cClassTrib";
       const mostrar = av.slice(0, 20);
       box.innerHTML =
-        `<div class="ncm-desc"><strong>NCM localizado${av.length > 1 ? "s" : ""}:</strong>` +
+        `<div class="ncm-desc"><strong>Produto localizado pelo nome, sem classificação IBS/CBS vinculada nos anexos:</strong>` +
         mostrar.map((n) => `<div><code>${esc(n.codigo)}</code> — ${esc(n.desc)}</div>`).join("") +
         (av.length > mostrar.length ? `<div>…e mais ${av.length - mostrar.length}. Refine a busca.</div>` : "") +
-        `<p style="margin:8px 0 0;color:var(--muted)">Sem vínculos nos anexos de cClassTrib.</p></div>`;
+        `<p style="margin:8px 0 0;color:var(--muted)">Isso não significa alíquota zero: significa que esses NCM não constam nos itens de anexo das classificações desta base. ` +
+        `Se houver Imposto Seletivo para o produto, ele aparece no quadro logo abaixo da busca. ` +
+        `Para a classificação IBS/CBS, tente o NCM completo de 8 dígitos ou o código de 6 dígitos; serviços ficam na caixa 2.</p></div>`;
       anunciar(`${av.length} NCM localizado(s), sem vínculos com cClassTrib.`);
       return;
     }
-    box.innerHTML = `<div class="vazio">Nenhum resultado para os filtros atuais. Serviços (NBS) ficam na janela 2 (Anexo VIII).
-      <br><button type="button" class="btn" id="vLimpar" style="margin-top:10px">Limpar filtros</button></div>`;
+    const termo = $("q").value.trim();
+    box.innerHTML = `<div class="vazio"><strong>Nada encontrado${termo ? ` para “${esc(termo)}”` : ""}.</strong><br>` +
+      `Confira a digitação e tente: o código de 6 dígitos (ex.: 200032), o NCM com ou sem pontos (ex.: 2402.20.00) ` +
+      `ou uma palavra do produto (ex.: medicamentos). Se for serviço, use a caixa 2 (serviços/NBS).` +
+      `<br><button type="button" class="btn" id="vLimpar" style="margin-top:10px">Limpar busca e filtros</button></div>`;
     const vl = $("vLimpar"); if (vl) vl.onclick = limpar;
-    anunciar("Nenhum resultado para os filtros atuais.");
+    anunciar(`Nenhum resultado${termo ? " para " + termo : ""}. Tente código de 6 dígitos, NCM ou palavra do produto.`);
     return;
   }
 
@@ -601,12 +631,13 @@ function render(filtered, F) {
   const descs = filtered.ncmDesc || {};
   const descKeys = Object.keys(descs);
   VIEW_STATE = { filtered, info, descs };
+  const abrirTudo = !!F.q && total <= 6;
   if (F.view === "lista") {
     const linhas = filtered
       .flatMap((g) => g.filhos.map((f) => linhaFilho(f, true, badgeNcm(info, f.CodClassTrib, descs))))
       .join("");
-    box.innerHTML = (descKeys.length ? descBox(descs) : "") +
-      `<details class="grupo-colapsado"><summary class="grupo-summary">
+    box.innerHTML = resumoResposta(filtered, F, total) + (descKeys.length ? descBox(descs) : "") +
+      `<details class="grupo-colapsado"${abrirTudo ? " open" : ""}><summary class="grupo-summary">
         ${total} classificação(ões)${filtered.viaNcm ? " · inclui vínculos NCM" : ""}${filtered.ncmParcial ? " · lista parcial, refine a busca" : ""}
       </summary>
       <div class="grupo-body"><div class="tab-wrap" tabindex="0" role="region" aria-label="Classificações tributárias filtradas">
@@ -614,8 +645,8 @@ function render(filtered, F) {
       </details>`;
   } else {
     // Só o resumo é criado agora; a tabela de cada grupo é montada ao abrir.
-    box.innerHTML = (descKeys.length ? descBox(descs) : "") + filtered.map((g, idx) => `
-      <details class="grupo-colapsado" data-grupo="${idx}"><summary class="grupo-summary">
+    box.innerHTML = resumoResposta(filtered, F, total) + (descKeys.length ? descBox(descs) : "") + filtered.map((g, idx) => `
+      <details class="grupo-colapsado" data-grupo="${idx}"${abrirTudo ? " open" : ""}><summary class="grupo-summary">
         <code>${esc(g.pai.Cst)}</code> — ${esc(g.pai.NomeCst || "")}
         <span style="float:right;font-weight:400;font-size:0.85rem;color:var(--muted)">
           Vigência: ${fmtDate(g.pai.DthIniVig)} a ${fmtDate(g.pai.DthFimVig)} · ${g.filhos.length} classificação(ões)
@@ -626,6 +657,10 @@ function render(filtered, F) {
       </details>`).join("");
   }
 
+  if (abrirTudo && F.view !== "lista") {
+    box.querySelectorAll("details[data-grupo]").forEach((d) =>
+      renderGrupoCorpo(d, Number(d.dataset.grupo)));
+  }
   anunciar(`${total} classificação(ões) encontradas em ${filtered.length} CST(s).` +
     (filtered.viaNcm ? " Inclui vínculos por NCM." : ""));
 }
@@ -1033,7 +1068,10 @@ function renderIS(qBruta) {
         (c.pIS != null ? `; alíquota de ${fmtPctIS(c.pIS)}` : "") +
         (c.dFimVig ? `; vigência até ${fmtDataIS(c.dFimVig)}` : "") + `)`
       : ` — ${esc(IS_CODIGOS[digitos])} (CSTIS ${esc(digitos.slice(0, 3))}, IT 2026.004 v1.00)`;
-    html = `<div class="ncm-desc"><strong>Imposto Seletivo:</strong> <code>${esc(digitos)}</code> é cClassTribIS${detalhe}. Cobrança a partir de 01/03/2027. Códigos de 6 dígitos também existem no IBS/CBS; confira o contexto da busca.</div>`;
+    const ressalva = digitos === "200013"
+      ? ` <strong>Ressalva:</strong> na planilha oficial, a célula da regra de redução deste código traz uma data em vez do texto da regra; as faixas de redução do pequeno produtor (40%, 20% e 10%) constam nos códigos 200014/200015 e no art. 22, IV, da Lei nº 15.588/2026. Confira o enquadramento final antes de emitir.`
+      : "";
+    html = `<div class="ncm-desc"><strong>Imposto Seletivo:</strong> <code>${esc(digitos)}</code> é cClassTribIS${detalhe}. Cobrança a partir de 01/03/2027. Códigos de 6 dígitos também existem no IBS/CBS; confira o contexto da busca.${ressalva}</div>`;
   } else if (digitos.length >= 4 && /^\d+$/.test(q.replace(/[\s.]/g, ""))) {
     if (IS_DATA) {
       const linhas = digitos.length >= 8
@@ -1056,6 +1094,25 @@ function renderIS(qBruta) {
         html = `<div class="ncm-desc"><strong>Imposto Seletivo:</strong> nenhuma incidência localizada para o NCM <code>${esc(digitos)}</code> nas faixas da Lei nº 15.588/2026. Carregando a tabela NCMIS oficial incorporada para confirmar…</div>`;
       }
     }
+  } else if (/[a-z]/.test(q) && q.length >= 3) {
+    // Palavra do produto (ex.: cerveja, cigarro): corresponde pela descrição
+    // do NCM na tabela NCMIS oficial já incorporada — sem enquadramento novo.
+    if (!IS_DATA) {
+      carregarIS();
+    } else {
+      const termos = q.split(/\s+/).filter((w) => w.length >= 3)
+        .map((w) => (w.endsWith("s") ? w.slice(0, -1) : w));
+      const linhas = IS_DATA.ncmis.filter((r) => {
+        const d = norm(r.descricaoTipi || "");
+        return termos.every((t) => d.includes(t));
+      });
+      if (linhas.length) {
+        const mostrar = linhas.slice(0, 8);
+        html = `<div class="ncm-desc"><strong>Imposto Seletivo — produtos localizados pela descrição na tabela NCMIS oficial</strong> (IT 2026.004 v1.00): ${linhas.length} linha(s) para “${esc((qBruta || "").trim())}”.<ul>${mostrar.map(linhaNcmIS).join("")}</ul>` +
+          (linhas.length > mostrar.length ? `<p>Mostrando ${mostrar.length} de ${linhas.length} linhas; refine com o NCM completo de 8 dígitos.</p>` : "") +
+          `<p>Correspondência pela descrição do produto, não enquadramento definitivo: confirme o NCM e o EXTIPI do seu produto. Cobrança a partir de 01/03/2027.</p></div>`;
+      }
+    }
   }
   box.innerHTML = html;
 }
@@ -1066,8 +1123,9 @@ function atualizar() {
 }
 
 function limpar() {
-  // Escopo: só a janela 1 (a busca NBS tem limpeza própria no × do campo).
+  // Escopo: só a caixa 1 (mercadorias); a caixa 2 tem limpeza própria.
   $("q").value = "";
+  if ($("btnLimparBusca")) $("btnLimparBusca").hidden = true;
   $("fCst").value = "";
   $("fCod").value = "";
   $("fNomeCst").value = "";
@@ -1210,6 +1268,28 @@ async function init() {
     if (!["q", "q8", "fNomeCst", "fNomeRed"].includes(el.id)) el.addEventListener("change", atualizar);
   });
   $("btnLimpar").onclick = limpar;
+  const sincronizarLimpar = (input, btn) => { if (btn) btn.hidden = !input.value; };
+  sincronizarLimpar($("q"), $("btnLimparBusca"));
+  sincronizarLimpar($("q8"), $("btnLimparBusca8"));
+  $("q").addEventListener("input", () => sincronizarLimpar($("q"), $("btnLimparBusca")));
+  $("q8").addEventListener("input", () => sincronizarLimpar($("q8"), $("btnLimparBusca8")));
+  if ($("btnLimparBusca")) $("btnLimparBusca").onclick = () => {
+    $("q").value = ""; sincronizarLimpar($("q"), $("btnLimparBusca"));
+    gravarHash(); atualizar(); $("q").focus();
+  };
+  if ($("btnLimparBusca8")) $("btnLimparBusca8").onclick = () => {
+    $("q8").value = ""; sincronizarLimpar($("q8"), $("btnLimparBusca8"));
+    pagina8 = 0; if (ANEXO8) renderAnexo8(); $("q8").focus();
+  };
+  document.querySelectorAll("[data-exemplo]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const alvo = $(chip.dataset.alvo);
+      if (!alvo) return;
+      alvo.value = chip.dataset.exemplo;
+      alvo.dispatchEvent(new Event("input", { bubbles: true }));
+      alvo.focus();
+    });
+  });
   $("btnCsv").onclick = () => exportarCSV(applyFilters(DATA, collectFilters()));
   $("btnJson").onclick = () => exportarJSON(applyFilters(DATA, collectFilters()));
   $("resultados").addEventListener("click", (e) => {

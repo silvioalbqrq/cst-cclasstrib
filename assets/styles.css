@@ -527,3 +527,27 @@ details.regra pre {
   .corp-bar { background: rgba(17,31,51,.94); }
   .rodape { background: #081426; }
 }
+
+/* ---------- usabilidade do visitante (01/01/2027) ---------- */
+.hero{padding:26px 0 30px}
+.campo-busca{display:flex;gap:8px;align-items:stretch}
+.campo-busca input{flex:1;min-width:0}
+.btn-limpar{flex:none;white-space:nowrap}
+.exemplos{margin:0;font-size:.85rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--blue-soft);color:var(--blue);border-radius:999px;padding:4px 12px;font-size:.85rem;font-family:inherit;cursor:pointer;font-weight:600}
+.chip:hover{border-color:var(--blue)}
+.resumo-resposta{background:var(--emerald-soft);border:1px solid var(--emerald);border-left:4px solid var(--emerald);border-radius:var(--radius);padding:12px 16px;margin-bottom:12px;font-size:.95rem}
+.resumo-resposta code{font-family:ui-monospace,Consolas,monospace;font-weight:700}
+details.avisos{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px 16px 14px;margin:16px 0}
+details.avisos>summary{cursor:pointer;font-weight:700;padding:4px 0}
+.avisos-corpo .status{box-shadow:none}
+.glossario .dl{grid-template-columns:150px 1fr}
+.btn-mini{white-space:nowrap}
+#resultadoIS:empty,#resultados8:empty{display:none}
+@media (max-width:640px){
+  .hero{padding:20px 0 22px}
+  .glossario .dl{grid-template-columns:1fr}
+  .campo-busca input{font-size:1rem}
+  .resumo-resposta{font-size:.92rem}
+  details.avisos{padding:8px 12px 12px}
+}

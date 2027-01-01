@@ -22,8 +22,9 @@ python -m http.server 8000
 
 ## Funcionalidades
 
-- **Busca NCM (janela 1)** por CST, cClassTrib, NCM (7+ dígitos) ou palavras da descrição do produto — ex. `200003`, `medicamento`, `07082000`, `feijão` (singular/plural).
-- **Busca NBS e serviços (janela 2, lado a lado)** por NBS (9 dígitos), palavra do serviço, IndOp, cClassTrib ou item da LC 116 — ex. `1.1502.10.00`, `desinfecção`, `030101`, `200029`, `saúde` — com paginação e exportação CSV própria.
+- **Consulta no topo da página (01/01/2027)**: caixa 1 de mercadorias e caixa 2 de serviços logo na primeira tela, com exemplos clicáveis, botão Limpar, resposta resumida em linguagem simples, poucos resultados já abertos, filtros avançados recolhidos, avisos técnicos recolhíveis abaixo dos resultados e glossário de siglas.
+- **Busca de mercadorias (caixa 1)** por CST, cClassTrib, NCM (com ou sem pontos) ou palavras da descrição do produto — ex. `200032`, `medicamentos`, `cerveja`, `2402.20.00`. Palavra de produto sujeito ao Imposto Seletivo (ex.: `cerveja`, `cigarro`) também mostra as linhas correspondentes da tabela NCMIS oficial, por correspondência de descrição.
+- **Busca de serviços (caixa 2, lado a lado)** por NBS (9 dígitos), palavra do serviço, IndOp, cClassTrib ou item da LC 116 — ex. `1.1502.10.00`, `desinfecção`, `030101`, `200029`, `saúde` — com paginação e exportação CSV própria.
 - NCM/NBS com 7+ dígitos lista os cClassTrib vinculados nos anexos, com badge de origem na linha (`07082000 · PERMITIDO`; VEDADO em destaque vermelho). NCM válido sem vínculo exibe a descrição do produto mesmo assim.
 - Descrição do produto NCM exibida acima dos resultados e no badge (fonte: https://silvioalbqrq.github.io/consulta-ncm/, `data/ncm-descricoes.json`).
 - **Duas visões**: agrupada por CST ou aberta por cClassTrib.
@@ -119,6 +120,15 @@ Base da busca: **IT 2025.002 v1.80** (planilha oficial de 23/12/2026, incorporad
 Anexo VIII **V1.02.00 (08/11/2026)** — 1608 correlações, 731 NBS, 32 cClassTrib.
 
 ## Histórico de atualizações
+
+- **01/01/2027** — **Usabilidade para o visitante**, sem alteração dos dados tributários:
+  consulta movida para a primeira tela (mercadorias e serviços, exemplos clicáveis e botão
+  Limpar), avisos técnicos recolhíveis abaixo dos resultados, filtros avançados fechados por
+  padrão, resumo da resposta em linguagem simples, poucos resultados abertos automaticamente,
+  Imposto Seletivo também por palavra do produto (correspondência pela descrição na tabela
+  NCMIS oficial, ex.: `cerveja` 4,2% e `cigarro` 66,7% + R$ 3,50), busca vazia orientativa,
+  glossário de siglas, botão Detalhe sem quebra e rodapé sem instruções internas de
+  atualização (que seguem neste README). Versão de cache `20270101a`.
 
 - **31/12/2026** — Aviso da **Portaria Conjunta MF/CGIBS nº 19/2026**: lista revisada de
   **116 insumos** para fabricação de defensivos agropecuários, com redução de 60% de
