@@ -1,6 +1,6 @@
 /* Service worker — cache do shell e dos dados para uso offline.
    Ao publicar uma nova versão, atualize VERSION junto com <meta name="asset-v">. */
-const VERSION = "20261230a";
+const VERSION = "20261231a";
 const SHELL = `cst-shell-${VERSION}`;
 const DATA = `cst-data-${VERSION}`;
 

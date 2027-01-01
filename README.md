@@ -1,6 +1,6 @@
-# Consulta CST × cClassTrib (IBS/CBS)
+# Consulta CST × cClassTrib (IBS/CBS e Imposto Seletivo)
 
-Site estático de consulta aos **Códigos de Situação Tributária (CST)** e **Códigos de Classificação Tributária (cClassTrib)** do IBS/CBS, espelhando a página oficial do Portal da Conformidade Fácil (SEFAZ-RS).
+Site estático de consulta aos **Códigos de Situação Tributária (CST)** e **Códigos de Classificação Tributária (cClassTrib)** do IBS/CBS, espelhando a página oficial do Portal da Conformidade Fácil (SEFAZ-RS), com seção do **Imposto Seletivo** (CSTIS, cClassTribIS e alíquotas de 2027 da Lei nº 15.588/2026).
 
 Fonte oficial: <https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria>
 
@@ -32,6 +32,7 @@ python -m http.server 8000
 - **Anexo VIII** — correlação Item LC 116 → NBS → PS Onerosa / Adq. Exterior / IndOp / Local de incidência → cClassTrib: seção própria de consulta, matriz de regra de incidência → IndOp, caixa de correlações na busca de NBS (9 dígitos) e no detalhe do cClassTrib.
 - **Exportação** do resultado filtrado em CSV (abre no Excel) e JSON.
 - **PWA/offline**: manifest corrigido para o subcaminho do GitHub Pages e service worker que guarda o shell e os dados já visitados.
+- **Imposto Seletivo (31/12/2026)**: seção com os 5 CSTIS, os 39 cClassTribIS do IT 2026.004 v1.00 e as alíquotas de 2027 da Lei nº 15.588/2026; a busca por NCM mostra se incide IS, a alíquota e a classificação de referência. Lacuna: a tabela NCMIS oficial (149 linhas, 117 NCM, com EXTIPI) não está incorporada — as planilhas do IT 2026.004 não estavam acessíveis para download na consulta de 31/12/2026; o resultado usa as faixas dos anexos da lei.
 - **Tema claro/escuro** nativo (`prefers-color-scheme`), com contraste ajustado nos dois modos.
 - **Fonte auto-hospedada** (Plus Jakarta Sans, licença OFL) — sem requisição ao Google Fonts no caminho crítico.
 
@@ -118,6 +119,15 @@ Base da busca: **IT 2025.002 v1.80** (planilha oficial de 23/12/2026, incorporad
 Anexo VIII **V1.02.00 (08/11/2026)** — 1608 correlações, 731 NBS, 32 cClassTrib.
 
 ## Histórico de atualizações
+
+- **31/12/2026** — **Imposto Seletivo incluído**: seção própria com os 5 CSTIS e os 39
+  cClassTribIS do **IT 2026.004 v1.00** (18/12/2026), alíquotas de 2027 da **Lei
+  nº 15.588/2026** por produto e serviço (bebidas 2,6% a 24%, fumígenos 37,5% e 66,7%
+  + R$ 3,50, veículos com base de 6,3%/3,9% mais ajustes, aeronaves 6,8%, embarcações
+  12%/7,8%, minerais 0% até 31/12/2027, prognósticos 0,5%), cobrança em 01/03/2027 e
+  resultado do IS na busca por NCM. **Lacuna:** planilhas oficiais do IT 2026.004 não
+  acessíveis para download nesta consulta; tabela NCMIS (149 linhas) não incorporada.
+  Versão de cache `20261231a` nos cinco pontos.
 
 - **30/12/2026** — Base completa do **IT 2025.002 v1.80 incorporada à busca** a partir da
   planilha oficial "Tabela de Código de Classificação Tributária da RT" (23/12/2026, Portal

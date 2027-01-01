@@ -1,4 +1,4 @@
-/* Consulta CST x cClassTrib (IBS/CBS) — app 100% client-side. */
+/* Consulta CST x cClassTrib (IBS/CBS e Imposto Seletivo) — app 100% client-side. */
 "use strict";
 
 const DFES = [
@@ -31,7 +31,7 @@ const FILHO_FLAGS = ["IndTribRegular", "IndPermiteCredPres", "IndEstornoCred"];
 
 // Versão dos assets para cache-busting (?v=). Lida do <meta name="asset-v">
 // para que o preload do resumo.json use exatamente a mesma URL do fetch.
-const ASSET_V = document.querySelector('meta[name="asset-v"]')?.content || "20261230a";
+const ASSET_V = document.querySelector('meta[name="asset-v"]')?.content || "20261231a";
 const urlV = (p) => `${p}?v=${ASSET_V}`;
 
 let DATA = [];
@@ -934,8 +934,76 @@ function reconstruirCodigos() {
   if ([...sel.options].some((o) => o.value === atual)) sel.value = atual;
 }
 
+
+/* ---------- Imposto Seletivo (IS) — incluído em 31/12/2026 ----------
+   Alíquotas de 2027 da Lei nº 15.588/2026 (arts. 17 a 31, Anexos I a VI);
+   códigos do IT 2026.004 v1.00 (39 cClassTribIS em 5 CSTIS). A tabela
+   NCMIS oficial (149 linhas, 117 NCM, com EXTIPI) não está incorporada:
+   o resultado por NCM usa as faixas dos anexos da lei e deve ser
+   conferido na tabela oficial antes da emissão. Cobrança em 01/03/2027. */
+const IS_CODIGOS = {
+  "000001":"Primeiro fornecimento de bem","000002":"Arrematação em leilão público",
+  "000003":"Transferência não onerosa de bem produzido","000004":"Incorporação do bem ao ativo imobilizado pelo fabricante",
+  "000005":"Consumo do bem pelo fabricante","000006":"Concursos de prognósticos e fantasy sport",
+  "000007":"Importação de bem material","200001":"Veículo adquirido por motorista profissional (táxi)",
+  "200002":"Veículo adquirido por pessoa com deficiência ou TEA","200003":"Veículo com registro de versão sustentável",
+  "200004":"Embarcação sustentável","200005":"Aeronave sustentável","200006":"Ambulância, carro celular ou carro funerário",
+  "200007":"Avião agrícola","200008":"Embarcação adquirida ou arrendada por empresa de turismo",
+  "200009":"Aeronave de linha regular ou aerofotogrametria","200010":"Bens minerais extraídos, inclusive para exportação",
+  "200011":"Venda, por loja franca, de bem recebido com suspensão","200012":"Aeronave adquirida ou arrendada por empresa de táxi-aéreo",
+  "200013":"Bebida alcoólica de pequeno produtor — primeiro fornecimento","200014":"Bebida alcoólica de pequeno produtor — transferência não onerosa",
+  "200015":"Bebida alcoólica de pequeno produtor — consumo pelo fabricante","400001":"Bagagem de viajante ou tripulante em regime de tributação especial",
+  "400002":"Remessa internacional em regime de tributação simplificada","410001":"Exportação, exceto bens minerais extraídos",
+  "410002":"Bebida alcoólica ou produto fumígeno fora de embalagem primária","410003":"Operação com bem já tributado pelo IS",
+  "410004":"Remessa e retorno sem fornecimento","410005":"Bem com alíquotas do IBS e da CBS reduzidas em 60%",
+  "410006":"Fornecimento para uso ou consumo de bordo internacional","410007":"Importação de bem material sem incidência",
+  "410008":"Caminhão","410009":"Veículo, aeronave ou embarcação de uso operacional das Forças Armadas ou segurança pública",
+  "410010":"Embarcação sem motor da posição 89.03","410011":"Nota de multa e juros de fumígeno com base de 15% do varejo",
+  "550001":"Fornecimento a empresa comercial exportadora com fim específico de exportação","550002":"Importação em regime aduaneiro especial ou em ZPE",
+  "550003":"Aquisição por loja franca, na importação ou no mercado interno","550004":"Admissão temporária para utilização econômica (suspensão parcial)",
+};
+const IS_REGRAS = [
+  { p:["22021000"], produto:"Bebidas açucaradas", aliq:"2,6%", nota:"Anexo IV da Lei nº 15.588/2026." },
+  { p:["2203"], produto:"Cervejas de malte", aliq:"4,2%", nota:"Anexo IV; pequeno produtor tem redução (art. 22, IV)." },
+  { p:["22042100","22042211","22042219","22042910","22060090","22089000"], produto:"Vinhos do Porto, da Madeira e de Xerez, fermentados acima de 14% ou refrescantes abaixo de 8%", aliq:"16%", nota:"Anexo IV da Lei nº 15.588/2026." },
+  { p:["2205"], produto:"Vermutes e demais bebidas da posição 22.05", aliq:"12%", nota:"Anexo IV da Lei nº 15.588/2026." },
+  { p:["22084000"], produto:"Rum e aguardentes de cana", aliq:"20% (24% se obtidos do melaço)", nota:"Anexo IV; confira a origem no cadastro do produto." },
+  { p:["2204","2206"], produto:"Vinhos e bebidas fermentadas", aliq:"8%", nota:"Anexo IV, com as exceções de 16% acima." },
+  { p:["2208"], produto:"Demais bebidas alcoólicas destiladas", aliq:"24%", nota:"Anexo IV da Lei nº 15.588/2026." },
+  { p:["24022000"], produto:"Cigarros", aliq:"66,7% + R$ 3,50 por vintena", nota:"Anexo IV; cigarrilhas do Ex 01 da 2402.10.00 têm o mesmo tratamento (EXTIPI)." },
+  { p:["2401","2402","2403","2404"], produto:"Demais produtos fumígenos", aliq:"37,5%", nota:"Anexo IV da Lei nº 15.588/2026." },
+  { p:["870421","870431","87044100","87045100","87046000","87049000"], produto:"Picapes e utilitários", aliq:"(3,9% + ajustes de sustentabilidade) × 1,21", nota:"Anexos I a III e V; caminhão não tem incidência (410008)." },
+  { p:["8703"], produto:"Automóveis", aliq:"(6,3% + ajustes de sustentabilidade) × 1,21", nota:"Anexos I a III e V; táxi, PcD/TEA e versão sustentável têm alíquota zero (200001 a 200003)." },
+  { p:["88026000"], produto:"Aeronave do código 8802.60.00", aliq:"fora da faixa do Anexo V", nota:"O Anexo V alcança a posição 88.02 exceto este código; confira a tabela NCMIS oficial." },
+  { p:["8802"], produto:"Aeronaves", aliq:"6,8%", nota:"Anexo V; sustentável, agrícola, linha regular e táxi-aéreo têm códigos próprios (200005, 200007, 200009, 200012)." },
+  { p:["89033"], produto:"Barcos a motor", aliq:"12%", nota:"Anexo V da Lei nº 15.588/2026." },
+  { p:["8903"], produto:"Demais embarcações de recreio ou esporte a motor", aliq:"7,8%", nota:"Anexo V; sem motor, 410010." },
+  { p:["2601","2701","27090010","27111100","27112100"], produto:"Bens minerais extraídos", aliq:"0% até 31/12/2027", cod:"200010", nota:"Art. 22, III, a, 3, da Lei nº 15.588/2026; classificação 200010 (redução de 100%)." },
+];
+function renderIS(qBruta) {
+  const box = $("resultadoIS");
+  if (!box) return;
+  const q = norm(qBruta || "").trim();
+  const digitos = q.replace(/\D/g, "");
+  let html = "";
+  if (/prognostico|fantasy|aposta/.test(q)) {
+    html = `<div class="ncm-desc"><strong>Imposto Seletivo:</strong> concursos de prognósticos e fantasy sport — alíquota de <strong>0,5%</strong> (art. 23 da Lei nº 15.588/2026), classificação <code>000006</code> (CSTIS 000). Cobrança a partir de 01/03/2027.</div>`;
+  } else if (digitos.length === 6 && IS_CODIGOS[digitos]) {
+    html = `<div class="ncm-desc"><strong>Imposto Seletivo:</strong> <code>${esc(digitos)}</code> é cClassTribIS — ${esc(IS_CODIGOS[digitos])} (CSTIS ${esc(digitos.slice(0, 3))}, IT 2026.004 v1.00). Cobrança a partir de 01/03/2027. Códigos de 6 dígitos também existem no IBS/CBS; confira o contexto da busca.</div>`;
+  } else if (digitos.length >= 4 && /^\d+$/.test(q.replace(/[\s.]/g, ""))) {
+    const regra = IS_REGRAS.find((r) => r.p.some((pre) => digitos.startsWith(pre)));
+    if (regra) {
+      html = `<div class="ncm-desc"><strong>Imposto Seletivo — incide:</strong> NCM <code>${esc(digitos)}</code> (${esc(regra.produto)}) — alíquota de 2027 de <strong>${esc(regra.aliq)}</strong>. ${esc(regra.nota)} Classificação de referência no primeiro fornecimento: <code>${esc(regra.cod || "000001")}</code> (CSTIS ${esc((regra.cod || "000001").slice(0, 3))}); importação, reduções e não incidências têm códigos próprios na seção do IS. Cobrança a partir de 01/03/2027. Confira EXTIPI e indicadores na tabela NCMIS oficial do IT 2026.004, não incorporada a esta busca.</div>`;
+    } else if (digitos.length >= 7) {
+      html = `<div class="ncm-desc"><strong>Imposto Seletivo:</strong> nenhuma incidência localizada para o NCM <code>${esc(digitos)}</code> nas faixas da Lei nº 15.588/2026 incorporadas a esta busca. A tabela NCMIS oficial (149 linhas, com EXTIPI) não está incorporada; confira nela antes de concluir pela não incidência.</div>`;
+    }
+  }
+  box.innerHTML = html;
+}
+
 function atualizar() {
   const F = collectFilters();
+  renderIS($("q").value);
   render(applyFilters(DATA, F), F);
 }
 
