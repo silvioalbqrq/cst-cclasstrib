@@ -31,7 +31,7 @@ const FILHO_FLAGS = ["IndTribRegular", "IndPermiteCredPres", "IndEstornoCred"];
 
 // Versão dos assets para cache-busting (?v=). Lida do <meta name="asset-v">
 // para que o preload do resumo.json use exatamente a mesma URL do fetch.
-const ASSET_V = document.querySelector('meta[name="asset-v"]')?.content || "20261231b";
+const ASSET_V = document.querySelector('meta[name="asset-v"]')?.content || "20261231c";
 const urlV = (p) => `${p}?v=${ASSET_V}`;
 
 let DATA = [];

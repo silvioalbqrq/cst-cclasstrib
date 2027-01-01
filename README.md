@@ -120,6 +120,16 @@ Anexo VIII **V1.02.00 (08/11/2026)** — 1608 correlações, 731 NBS, 32 cClassT
 
 ## Histórico de atualizações
 
+- **31/12/2026** — Aviso da **Portaria Conjunta MF/CGIBS nº 19/2026**: lista revisada de
+  **116 insumos** para fabricação de defensivos agropecuários, com redução de 60% de
+  IBS/CBS (Anexo IX da LC nº 214/2025), por NCM, descrição e registro no MAPA, vigência
+  imediata e cobrança a partir de 01/03/2027. **Lacuna:** a lista dos 116 itens não está
+  incorporada a esta busca (itens de anexo seguem o snapshot v1.70; sem entrada no índice
+  NCM → cClassTrib) — conferir por NCM, descrição, registro no MAPA e destinação exclusiva
+  à fabricação de defensivos, não só pelo NCM. Códigos de referência: `200038` (CST 200,
+  art. 138), diferimento `515001` (interno) e `510002` (só Duimp). Versão de cache
+  `20261231c` nos cinco pontos.
+
 - **31/12/2026** — **Imposto Seletivo incluído**: seção própria com os 5 CSTIS e os 39
   cClassTribIS do **IT 2026.004 v1.00** (18/12/2026), alíquotas de 2027 da **Lei
   nº 15.588/2026** por produto e serviço (bebidas 2,6% a 24%, fumígenos 37,5% e 66,7%
