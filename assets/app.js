@@ -31,7 +31,7 @@ const FILHO_FLAGS = ["IndTribRegular", "IndPermiteCredPres", "IndEstornoCred"];
 
 // Versão dos assets para cache-busting (?v=). Lida do <meta name="asset-v">
 // para que o preload do resumo.json use exatamente a mesma URL do fetch.
-const ASSET_V = document.querySelector('meta[name="asset-v"]')?.content || "20261231a";
+const ASSET_V = document.querySelector('meta[name="asset-v"]')?.content || "20261231b";
 const urlV = (p) => `${p}?v=${ASSET_V}`;
 
 let DATA = [];
@@ -937,10 +937,25 @@ function reconstruirCodigos() {
 
 /* ---------- Imposto Seletivo (IS) — incluído em 31/12/2026 ----------
    Alíquotas de 2027 da Lei nº 15.588/2026 (arts. 17 a 31, Anexos I a VI);
-   códigos do IT 2026.004 v1.00 (39 cClassTribIS em 5 CSTIS). A tabela
-   NCMIS oficial (149 linhas, 117 NCM, com EXTIPI) não está incorporada:
-   o resultado por NCM usa as faixas dos anexos da lei e deve ser
-   conferido na tabela oficial antes da emissão. Cobrança em 01/03/2027. */
+   códigos e tabela NCMIS do IT 2026.004 v1.00 (5 CSTIS, 39 cClassTribIS,
+   149 linhas em 117 NCM, 32 com EXTIPI), incorporados em 31/12/2026 a
+   partir das planilhas oficiais (data/imposto-seletivo.json, gerado por
+   scripts/atualizar_is.py). As faixas abaixo são só reserva enquanto a
+   base não carrega. Cobrança em 01/03/2027. */
+let IS_DATA = null;
+let carregandoIS = null;
+function carregarIS() {
+  if (IS_DATA) return Promise.resolve(true);
+  if (!carregandoIS) {
+    carregandoIS = fetch(urlV("data/imposto-seletivo.json"))
+      .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then((j) => { IS_DATA = j; renderIS($("q")?.value); return true; })
+      .catch(() => { carregandoIS = null; return false; });
+  }
+  return carregandoIS;
+}
+const fmtPctIS = (v) => (v == null ? null : String(v).replace(".", ",") + "%");
+const fmtDataIS = (v) => (v ? v.split("-").reverse().join("/") : null);
 const IS_CODIGOS = {
   "000001":"Primeiro fornecimento de bem","000002":"Arrematação em leilão público",
   "000003":"Transferência não onerosa de bem produzido","000004":"Incorporação do bem ao ativo imobilizado pelo fabricante",
@@ -980,6 +995,28 @@ const IS_REGRAS = [
   { p:["8903"], produto:"Demais embarcações de recreio ou esporte a motor", aliq:"7,8%", nota:"Anexo V; sem motor, 410010." },
   { p:["2601","2701","27090010","27111100","27112100"], produto:"Bens minerais extraídos", aliq:"0% até 31/12/2027", cod:"200010", nota:"Art. 22, III, a, 3, da Lei nº 15.588/2026; classificação 200010 (redução de 100%)." },
 ];
+function linhaNcmIS(r) {
+  const aliq = r.pIS != null
+    ? fmtPctIS(r.pIS) + (r.adRemIS != null
+        ? ` + R$ ${String(r.adRemIS.toFixed(2)).replace(".", ",")} por ${r.uTrib === "20UN" ? "vintena (20 un)" : esc(r.uTrib || "")}`
+        : "")
+    : `${esc(r.regraAliquota || "alíquota-base + ajustes")}` +
+      (r.linhaAnexo === "V-1" ? " — automóveis: (6,3% + ajustes de sustentabilidade) × 1,21 (Lei nº 15.588/2026)"
+       : r.linhaAnexo === "V-2" ? " — picapes e utilitários: (3,9% + ajustes de sustentabilidade) × 1,21 (Lei nº 15.588/2026)" : "");
+  const inds = [
+    r.ind_adRemIS ? "adRemIS" : null,
+    r.ind_qTrib ? "qTrib" : null,
+    r.ind_gInfAlcool ? "gInfAlcool" : null,
+  ].filter(Boolean);
+  const ref = r.linhaAnexo === "MIN"
+    ? "classificação <code>200010</code> (CSTIS 200, redução de 100% até 31/12/2027)"
+    : "classificação de referência no primeiro fornecimento: <code>000001</code> (CSTIS 000); importação <code>000007</code>, reduções e não incidências têm códigos próprios na seção do IS";
+  return `<li>NCM <code>${esc(r.ncm)}</code>${r.extipi ? `, EXTIPI <code>${esc(r.extipi)}</code>` : ", sem EXTIPI"} — ${esc(r.descricaoTipi || "")} (linha ${esc(r.linhaAnexo || "")} do anexo): alíquota de 2027 de <strong>${aliq}</strong>; fator na importação ${String(r.fatorImportacao).replace(".", ",")}` +
+    (r.regraBaseCalculo ? `; base de cálculo: <code>${esc(r.regraBaseCalculo)}</code>` : "") +
+    (inds.length ? `; indicadores: ${inds.join(", ")}` : "") +
+    (r.dFimVig ? `; vigência da linha até ${fmtDataIS(r.dFimVig)}` : "") +
+    `; ${ref}.</li>`;
+}
 function renderIS(qBruta) {
   const box = $("resultadoIS");
   if (!box) return;
@@ -987,20 +1024,41 @@ function renderIS(qBruta) {
   const digitos = q.replace(/\D/g, "");
   let html = "";
   if (/prognostico|fantasy|aposta/.test(q)) {
-    html = `<div class="ncm-desc"><strong>Imposto Seletivo:</strong> concursos de prognósticos e fantasy sport — alíquota de <strong>0,5%</strong> (art. 23 da Lei nº 15.588/2026), classificação <code>000006</code> (CSTIS 000). Cobrança a partir de 01/03/2027.</div>`;
-  } else if (digitos.length === 6 && IS_CODIGOS[digitos]) {
-    html = `<div class="ncm-desc"><strong>Imposto Seletivo:</strong> <code>${esc(digitos)}</code> é cClassTribIS — ${esc(IS_CODIGOS[digitos])} (CSTIS ${esc(digitos.slice(0, 3))}, IT 2026.004 v1.00). Cobrança a partir de 01/03/2027. Códigos de 6 dígitos também existem no IBS/CBS; confira o contexto da busca.</div>`;
+    html = `<div class="ncm-desc"><strong>Imposto Seletivo:</strong> concursos de prognósticos e fantasy sport — alíquota de <strong>0,5%</strong> (art. 23 da Lei nº 15.588/2026), classificação <code>000006</code> (CSTIS 000, documento DERE). Cobrança a partir de 01/03/2027.</div>`;
+  } else if (digitos.length === 6 && (IS_DATA?.codigos.some((c) => c.cClassTribIS === digitos) || IS_CODIGOS[digitos])) {
+    const c = IS_DATA?.codigos.find((x) => x.cClassTribIS === digitos);
+    const detalhe = c
+      ? ` — ${esc(c.nome)} (CSTIS ${esc(c.cstis)}, IT 2026.004 v1.00; NCM aplicável: ${esc(c.ncmAplicavel || "—")}; documentos: ${esc(c.documentos.join(", ") || "—")}` +
+        (c.pRedIS != null ? `; redução de ${fmtPctIS(c.pRedIS)}` : "") +
+        (c.pIS != null ? `; alíquota de ${fmtPctIS(c.pIS)}` : "") +
+        (c.dFimVig ? `; vigência até ${fmtDataIS(c.dFimVig)}` : "") + `)`
+      : ` — ${esc(IS_CODIGOS[digitos])} (CSTIS ${esc(digitos.slice(0, 3))}, IT 2026.004 v1.00)`;
+    html = `<div class="ncm-desc"><strong>Imposto Seletivo:</strong> <code>${esc(digitos)}</code> é cClassTribIS${detalhe}. Cobrança a partir de 01/03/2027. Códigos de 6 dígitos também existem no IBS/CBS; confira o contexto da busca.</div>`;
   } else if (digitos.length >= 4 && /^\d+$/.test(q.replace(/[\s.]/g, ""))) {
-    const regra = IS_REGRAS.find((r) => r.p.some((pre) => digitos.startsWith(pre)));
-    if (regra) {
-      html = `<div class="ncm-desc"><strong>Imposto Seletivo — incide:</strong> NCM <code>${esc(digitos)}</code> (${esc(regra.produto)}) — alíquota de 2027 de <strong>${esc(regra.aliq)}</strong>. ${esc(regra.nota)} Classificação de referência no primeiro fornecimento: <code>${esc(regra.cod || "000001")}</code> (CSTIS ${esc((regra.cod || "000001").slice(0, 3))}); importação, reduções e não incidências têm códigos próprios na seção do IS. Cobrança a partir de 01/03/2027. Confira EXTIPI e indicadores na tabela NCMIS oficial do IT 2026.004, não incorporada a esta busca.</div>`;
-    } else if (digitos.length >= 7) {
-      html = `<div class="ncm-desc"><strong>Imposto Seletivo:</strong> nenhuma incidência localizada para o NCM <code>${esc(digitos)}</code> nas faixas da Lei nº 15.588/2026 incorporadas a esta busca. A tabela NCMIS oficial (149 linhas, com EXTIPI) não está incorporada; confira nela antes de concluir pela não incidência.</div>`;
+    if (IS_DATA) {
+      const linhas = digitos.length >= 8
+        ? IS_DATA.ncmis.filter((r) => r.ncm === digitos.slice(0, 8))
+        : IS_DATA.ncmis.filter((r) => r.ncm.startsWith(digitos));
+      if (linhas.length) {
+        const mostrar = linhas.slice(0, 12);
+        html = `<div class="ncm-desc"><strong>Imposto Seletivo — consta na tabela NCMIS oficial</strong> (IT 2026.004 v1.00, incorporada em 31/12/2026): ${linhas.length} linha(s) para <code>${esc(digitos)}</code>.<ul>${mostrar.map(linhaNcmIS).join("")}</ul>` +
+          (linhas.length > mostrar.length ? `<p>Mostrando ${mostrar.length} de ${linhas.length} linhas; refine com o NCM completo de 8 dígitos.</p>` : "") +
+          `<p>Cobrança a partir de 01/03/2027; vigência das tabelas desde 02/02/2027. Confira o EXTIPI do produto: linhas do mesmo NCM podem ter alíquotas diferentes.</p></div>`;
+      } else if (digitos.length >= 8) {
+        html = `<div class="ncm-desc"><strong>Imposto Seletivo:</strong> o NCM <code>${esc(digitos.slice(0, 8))}</code> não consta na tabela NCMIS oficial incorporada a esta busca (IT 2026.004 v1.00: 149 linhas, 117 NCM). Sem linha na tabela, não há incidência do IS por esse NCM na classificação atual; confira atualizações do informe antes de concluir.</div>`;
+      }
+    } else {
+      carregarIS();
+      const regra = IS_REGRAS.find((r) => r.p.some((pre) => digitos.startsWith(pre)));
+      if (regra) {
+        html = `<div class="ncm-desc"><strong>Imposto Seletivo — incide:</strong> NCM <code>${esc(digitos)}</code> (${esc(regra.produto)}) — alíquota de 2027 de <strong>${esc(regra.aliq)}</strong>. ${esc(regra.nota)} Classificação de referência no primeiro fornecimento: <code>${esc(regra.cod || "000001")}</code> (CSTIS ${esc((regra.cod || "000001").slice(0, 3))}). Cobrança a partir de 01/03/2027. Carregando a tabela NCMIS oficial incorporada…</div>`;
+      } else if (digitos.length >= 7) {
+        html = `<div class="ncm-desc"><strong>Imposto Seletivo:</strong> nenhuma incidência localizada para o NCM <code>${esc(digitos)}</code> nas faixas da Lei nº 15.588/2026. Carregando a tabela NCMIS oficial incorporada para confirmar…</div>`;
+      }
     }
   }
   box.innerHTML = html;
 }
-
 function atualizar() {
   const F = collectFilters();
   renderIS($("q").value);
@@ -1095,6 +1153,7 @@ async function init() {
     return;
   }
   popularSelects();
+  carregarIS();
 
   // Deep link (?q=, ?cct=) lido ANTES do primeiro render.
   let qInicial = "";
