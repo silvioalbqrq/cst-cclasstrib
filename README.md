@@ -128,7 +128,10 @@ Anexo VIII **V1.02.00 (08/11/2026)** — 1608 correlações, 731 NBS, 32 cClassT
   Imposto Seletivo também por palavra do produto (correspondência pela descrição na tabela
   NCMIS oficial, ex.: `cerveja` 4,2% e `cigarro` 66,7% + R$ 3,50), busca vazia orientativa,
   glossário de siglas, botão Detalhe sem quebra e rodapé sem instruções internas de
-  atualização (que seguem neste README). Versão de cache `20270101a`.
+  atualização (que seguem neste README). Versão de cache `20270101a`. Ajuste no mesmo dia:
+  no resultado de mercadorias, as classificações vêm antes da lista de NCM localizados
+  (longa, recolhível com a contagem) e buscas com até 2 grupos de CST já abrem os grupos
+  para comparação. Versão de cache `20270101b`.
 
 - **31/12/2026** — Aviso da **Portaria Conjunta MF/CGIBS nº 19/2026**: lista revisada de
   **116 insumos** para fabricação de defensivos agropecuários, com redução de 60% de

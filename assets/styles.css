@@ -331,6 +331,15 @@ details.grupo-colapsado .grupo-body { padding: 0 14px 14px; }
   font-weight: 700;
   color: var(--blue);
 }
+/* Lista longa de NCM localizados, recolhível depois das classificações */
+details.ncm-localizados summary { font-weight: 600; }
+.ncm-desc-interna {
+  border: 0;
+  box-shadow: none;
+  margin: 0;
+  padding: 10px 2px 2px;
+  overflow-wrap: anywhere;
+}
 
 .tab-wrap {
   overflow: auto;

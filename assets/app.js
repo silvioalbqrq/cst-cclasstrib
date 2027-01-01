@@ -31,7 +31,7 @@ const FILHO_FLAGS = ["IndTribRegular", "IndPermiteCredPres", "IndEstornoCred"];
 
 // Versão dos assets para cache-busting (?v=). Lida do <meta name="asset-v">
 // para que o preload do resumo.json use exatamente a mesma URL do fetch.
-const ASSET_V = document.querySelector('meta[name="asset-v"]')?.content || "20270101a";
+const ASSET_V = document.querySelector('meta[name="asset-v"]')?.content || "20270101b";
 const urlV = (p) => `${p}?v=${ASSET_V}`;
 
 let DATA = [];
@@ -564,9 +564,18 @@ const headFilho = (comCst, caption) => `<caption class="visually-hidden">${esc(c
 </tr></thead>`;
 
 function descBox(descs) {
-  const linhas = Object.keys(descs).sort().map((cod) =>
+  // Lista de NCM localizados: vem DEPOIS das classificações (a resposta).
+  // Curta, fica aberta; longa, recolhível com a contagem, sem perder itens.
+  const cods = Object.keys(descs).sort();
+  const linhas = cods.map((cod) =>
     `<div><code>${esc(cod)}</code> — ${esc(descs[cod])}</div>`).join("");
-  return `<div class="ncm-desc"><strong>NCM consultado:</strong>${linhas}</div>`;
+  if (cods.length <= 6) {
+    const titulo = cods.length === 1 ? "NCM consultado:" : `NCM localizados (${cods.length}):`;
+    return `<div class="ncm-desc"><strong>${titulo}</strong>${linhas}</div>`;
+  }
+  return `<details class="grupo-colapsado ncm-localizados"><summary class="grupo-summary">` +
+    `NCM localizados (${cods.length}) — descrições dos produtos encontrados; toque para ver</summary>` +
+    `<div class="grupo-body"><div class="ncm-desc ncm-desc-interna">${linhas}</div></div></details>`;
 }
 
 function textoReducao(f) {
@@ -631,21 +640,25 @@ function render(filtered, F) {
   const descs = filtered.ncmDesc || {};
   const descKeys = Object.keys(descs);
   VIEW_STATE = { filtered, info, descs };
-  const abrirTudo = !!F.q && total <= 6;
+  // Poucos resultados abrem sozinhos; com até 2 grupos de CST também, para o
+  // visitante comparar sem clique (teto de 24 evita página longa demais).
+  const abrirTudo = !!F.q && (total <= 6 || (filtered.length <= 2 && total <= 24));
+  const ncmLocalizados = descKeys.length ? descBox(descs) : "";
   if (F.view === "lista") {
     const linhas = filtered
       .flatMap((g) => g.filhos.map((f) => linhaFilho(f, true, badgeNcm(info, f.CodClassTrib, descs))))
       .join("");
-    box.innerHTML = resumoResposta(filtered, F, total) + (descKeys.length ? descBox(descs) : "") +
+    box.innerHTML = resumoResposta(filtered, F, total) +
       `<details class="grupo-colapsado"${abrirTudo ? " open" : ""}><summary class="grupo-summary">
         ${total} classificação(ões)${filtered.viaNcm ? " · inclui vínculos NCM" : ""}${filtered.ncmParcial ? " · lista parcial, refine a busca" : ""}
       </summary>
       <div class="grupo-body"><div class="tab-wrap" tabindex="0" role="region" aria-label="Classificações tributárias filtradas">
       <table>${headFilho(true, "Classificações tributárias filtradas")}<tbody>${linhas}</tbody></table></div></div>
-      </details>`;
+      </details>` + ncmLocalizados;
   } else {
     // Só o resumo é criado agora; a tabela de cada grupo é montada ao abrir.
-    box.innerHTML = resumoResposta(filtered, F, total) + (descKeys.length ? descBox(descs) : "") + filtered.map((g, idx) => `
+    // Ordem para o visitante: resumo → classificações → NCM localizados.
+    box.innerHTML = resumoResposta(filtered, F, total) + filtered.map((g, idx) => `
       <details class="grupo-colapsado" data-grupo="${idx}"${abrirTudo ? " open" : ""}><summary class="grupo-summary">
         <code>${esc(g.pai.Cst)}</code> — ${esc(g.pai.NomeCst || "")}
         <span style="float:right;font-weight:400;font-size:0.85rem;color:var(--muted)">
@@ -654,7 +667,7 @@ function render(filtered, F) {
       </summary>
       ${badgesPai(g.pai) ? `<div class="badges">${badgesPai(g.pai)}</div>` : ""}
       <div class="grupo-body" data-corpo="${idx}"></div>
-      </details>`).join("");
+      </details>`).join("") + ncmLocalizados;
   }
 
   if (abrirTudo && F.view !== "lista") {
